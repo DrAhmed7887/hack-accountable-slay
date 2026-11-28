@@ -212,12 +212,28 @@ def extract_dose(raw_text: str, reference_date: Any) -> ExtractedDose:
         extraction_source="deterministic_parser")
 
 
+_PHI_PATTERNS = (
+    re.compile(r"\b(?:MRN|Pt\s*ID|Patient\s*ID)\s*[:#-]?\s*[A-Za-z0-9-]+\b", re.IGNORECASE),
+    re.compile(r"\bPatient(?:\s+Name)?\s*[:=]\s*[A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2}"),
+    re.compile(r"\bDOB\s*[:#]?\s*\d{1,4}[-/]\d{1,2}[-/]\d{1,4}\b", re.IGNORECASE),
+    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
+)
+
+
+def strip_patient_identifiers(text: str) -> str:
+    """Redact common patient-identifier tokens before optional external SERV advisory calls."""
+    cleaned = text
+    for rx in _PHI_PATTERNS:
+        cleaned = rx.sub("[REDACTED]", cleaned)
+    return cleaned
+
+
 def extract_with_serv_advisory(raw_text: str, reference_date: Any, serv_client: Any = None) -> ExtractedDose:
     """Deterministic extraction, optionally confirmed by SERV for borderline (0.50 <= conf < 0.80) notes.
 
     The advisory can only *confirm* what the parser already read: it can never supply a missing dose,
     a missing timestamp, fix an out-of-bounds dose, or resolve a blocking ambiguity. Any failure keeps
-    the deterministic result.
+    the deterministic result. Patient identifiers are scrubbed before calling external inference.
     """
     base = extract_dose(raw_text, reference_date)
     if serv_client is None or not (0.50 <= base.confidence < 0.80):
@@ -226,15 +242,16 @@ def extract_with_serv_advisory(raw_text: str, reference_date: Any, serv_client: 
         return base
     if base.canonical_drug is None or base.dose_value is None or base.timestamp_iso is None:
         return base
+    safe_text = strip_patient_identifiers(raw_text)
     try:
-        adv = serv_client.extract(raw_text)
+        adv = serv_client.extract(safe_text)
     except Exception:   # NotConfigured, ServCallFailed, or a misbehaving client: fail closed
         return base
     try:
         if float(adv["confidence"]) < 0.80:
             return base
         quote = str(adv["quote"]).strip().lower()
-        if not quote or quote not in raw_text.lower():
+        if not quote or quote not in safe_text.lower():
             return base
         exact = {m.canonical for m in F.find_drugs(str(adv["drug"])) if m.kind != "fuzzy"}
         if exact != {base.canonical_drug}:

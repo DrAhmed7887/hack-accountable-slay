@@ -5,6 +5,7 @@ Research prototype; all clinical rules are pending_physician_signoff. State is i
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import threading
@@ -25,15 +26,21 @@ WEB = ROOT / "web"
 BENCHMARK = ROOT / "eval" / "results" / "benchmark_v1.json"
 RECORDED_UNDO = ROOT / "eval" / "results" / "recorded_wrong_decision_undo.json"
 OUTAGE_MINUTES = 45
+MAX_BATCH_NOTES = 50
+MAX_NOTE_CHARS = 500
 
 app = FastAPI(title="DowntimeMAR Guard", description="Research prototype; rules pending_physician_signoff.")
 _lock = threading.Lock()
 _state: Dict[str, Any] = {"engine": ReconciliationEngine()}
 
 
+@functools.lru_cache(maxsize=1)
+def _showcase_doc() -> Dict[str, Any]:
+    return json.loads((WEB / "data" / "showcase.json").read_text())
+
+
 def _stays() -> Dict[str, Dict[str, Any]]:
-    doc = json.loads((WEB / "data" / "showcase.json").read_text())
-    return {s["stay_id"]: s for s in doc["stays"]}
+    return {s["stay_id"]: s for s in _showcase_doc()["stays"]}
 
 
 class ReconcileIn(BaseModel):
@@ -76,7 +83,7 @@ def health() -> Dict[str, Any]:
 
 @app.get("/api/stays")
 def stays() -> Dict[str, Any]:
-    doc = json.loads((WEB / "data" / "showcase.json").read_text())
+    doc = _showcase_doc()
     return {"dataset": doc["dataset"], "sign_off_status": F.SIGN_OFF_STATUS, "stays": doc["stays"]}
 
 
@@ -153,8 +160,10 @@ def reconcile_batch(body: BatchReconcileIn) -> Dict[str, Any]:
     stay = _stays().get(body.stay_id)
     if stay is None:
         raise HTTPException(status_code=404, detail="unknown stay_id")
-    if not body.notes:
-        raise HTTPException(status_code=422, detail="notes must be non-empty")
+    if not body.notes or len(body.notes) > MAX_BATCH_NOTES:
+        raise HTTPException(status_code=422, detail=f"notes must contain 1..{MAX_BATCH_NOTES} entries")
+    if any(len(n) > MAX_NOTE_CHARS for n in body.notes):
+        raise HTTPException(status_code=422, detail=f"each note must be <= {MAX_NOTE_CHARS} characters")
     with _lock:
         if body.reset_stay:
             _state["engine"] = ReconciliationEngine()
@@ -195,7 +204,7 @@ def reconcile(body: ReconcileIn) -> Dict[str, Any]:
             _trigger_for_stay(eng, stay, OUTAGE_MINUTES)
         pre: List[PreOutageDose] = [PreOutageDose(**d) for d in stay["pre_outage_doses"]]
         note = PaperMARNote("API", body.stay_id, body.note, "api_user", body.client_retry_token)
-        return eng.process_paper_note(note, pre, stay["outage"]["reference_date"]).to_dict()
+        return _guarded(eng.process_paper_note, note, pre, stay["outage"]["reference_date"])
 
 
 @app.post("/api/override")
@@ -232,5 +241,6 @@ def reset() -> Dict[str, str]:
     return {"status": "reset"}
 
 
-app.mount("/docs", StaticFiles(directory=str(ROOT / "docs")), name="docs")
+if (ROOT / "docs").exists():
+    app.mount("/docs", StaticFiles(directory=str(ROOT / "docs")), name="docs")
 app.mount("/", StaticFiles(directory=str(WEB), html=True), name="web")

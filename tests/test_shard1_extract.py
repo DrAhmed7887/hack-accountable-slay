@@ -1,6 +1,6 @@
 import pytest
 
-from downtime_guard import formulary as F
+from downtime_guard.formulary import dose_in_bounds
 from downtime_guard.models import ExtractedDose
 from downtime_guard.shard1_extract import extract_dose, extract_with_serv_advisory
 
@@ -84,10 +84,11 @@ def test_extracted_dose_json_roundtrip_and_strict_types():
 # ---- SERV advisory hook
 class FakeServ:
     def __init__(self, reply=None, exc=None):
-        self.reply, self.exc, self.calls = reply, exc, 0
+        self.reply, self.exc, self.calls, self.last_text = reply, exc, 0, ""
 
     def extract(self, text):
         self.calls += 1
+        self.last_text = text
         if self.exc:
             raise self.exc
         return self.reply
@@ -129,3 +130,15 @@ def test_advisory_never_overrides_blocking_failures(text):
     client = FakeServ(_adv(drug="morphine", dose_value=4, time_hhmm="14:00", quote="morphine", confidence=0.99))
     out = extract_with_serv_advisory(text, REF, client)
     assert out == extract_dose(text, REF) and out.confidence < 0.8
+
+
+def test_nan_dose_rejected_in_bounds():
+    assert dose_in_bounds("morphine", float("nan"), "mg") == (False, "non_positive_dose")
+
+
+def test_advisory_strips_patient_identifiers_before_sending():
+    client = FakeServ(_adv())
+    out = extract_with_serv_advisory("Patient: Jane Doe; MRN: A987654; vancomysn 1000 1430", REF, client)
+    assert client.calls == 1
+    assert "A987654" not in client.last_text and "Jane Doe" not in client.last_text
+    assert out.extraction_source == "serv_advisory_validated"

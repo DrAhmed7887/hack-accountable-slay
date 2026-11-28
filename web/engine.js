@@ -97,7 +97,7 @@
 
   // Python "%g" (precision 6)
   function fmtG(x) {
-    if (x === 0) return "0";
+    if (x === 0) return Object.is(x, -0) ? "-0" : "0";
     if (!isFinite(x)) return isNaN(x) ? "nan" : (x < 0 ? "-inf" : "inf");
     var exp = parseInt(x.toExponential(5).split("e")[1], 10);
     if (exp < -4 || exp >= 6) {
@@ -354,7 +354,7 @@
     return ms[0].canonical; // 1 unique -> that one; several -> first by position (same as Python)
   }
 
-  function drugClass(canonical) { return has(SPECS, canonical) || (canonical in SPECS) ? SPECS[canonical].drug_class : null; }
+  function drugClass(canonical) { return Object.prototype.hasOwnProperty.call(SPECS, canonical) ? SPECS[canonical].drug_class : null; }
   function minIntervalMinutes(canonical) { return SPECS[canonical].min_interval_minutes; }
 
   var UNIT_TO_BASE = { mcg: 0.001, mg: 1.0, g: 1000.0 };
@@ -365,7 +365,7 @@
   }
   function doseInBounds(canonical, value, unit) {
     var spec = SPECS[canonical];
-    if (value <= 0) return [false, "non_positive_dose"];
+    if (!Number.isFinite(value) || value <= 0) return [false, "non_positive_dose"];
     var conv = convertDose(value, unit, spec.dose_unit);
     if (conv === null) return [false, "unit_mismatch_for_drug"];
     if (conv > spec.max_single_dose) return [false, "exceeds_max_single_dose"];
@@ -776,7 +776,7 @@
   P.process_paper_note = function (note, preOutageDoses, referenceDate, clockSkewMinutes) {
     if (clockSkewMinutes === undefined || clockSkewMinutes === null) clockSkewMinutes = DEFAULT_CLOCK_SKEW_MINUTES;
     var stay = note.stay_id, key, seq;
-    if (!(stay in this.windows)) {
+    if (!Object.prototype.hasOwnProperty.call(this.windows, stay)) {
       key = sha256("NOSTAY|" + stay + "|" + note.raw_text);
       seq = this._audit(stay, "REFUSE", Verdict.REFUSE_AMBIGUOUS, key, GUARD_ACTOR,
         "stay has no recorded outage lock; paper note refused");

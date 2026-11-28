@@ -96,6 +96,10 @@ SCENARIOS = [
         note("ketorolac 15 mg IV 1430", "k3"), note("0830 ketorolac 15 mg", "k4"), note("ketorolac 15 mg IV 25:70"),
         note("ketorolac 15 mg IV 0:30 am")]),
     sc("no_outage_no_stay", [], [note("morphine 4 mg IV 14:30")], outages=[]),
+    sc("prototype_keys_unknown_stay", [MORPH],
+       [note("morphine 4 mg IV 14:30", "", "constructor"),
+        note("morphine 4 mg IV 14:30", "", "toString"),
+        note("morphine 4 mg IV 14:30", "", "__proto__")]),
     sc("bankers_rounding_quarter_min", [pre("Morphine Sulfat 4mg/1mL 1mL VIAL", "2150-03-11 14:19:45")],
        [note("morphine 4 mg IV 14:30")]),
 ]
@@ -164,12 +168,24 @@ def py_scenario(c):
 
 @pytest.fixture(scope="module")
 def js():
+    from api.app import _naive_eval_batch
+    naive_notes = ["Morphine Sulfat 4mg/1mL 1mL VIAL 13:41", "Duramorph 4 mg IV 14:06", "Zofran 4 mg IV 14:06",
+                   "morphine ?mg IV", "Zofran 4 mg IV 14:06"]
+    naive_pre_dicts = [MORPH]
+    naive_pre = [PreOutageDose(**d) for d in naive_pre_dicts]
+    naive_guard = py_scenario(sc("naive_probe", naive_pre_dicts, [note(t, f"t{idx // 3}") for idx, t in enumerate(naive_notes)]))
+    guard_res = [t["ok"] for t in naive_guard["trace"]]
+    naive_py = _naive_eval_batch(naive_pre, REF, naive_notes, guard_res)
     payload = {"extract": [{"text": t, "ref": REF} for t in EXTRACT_TEXTS], "normalize": NORMALIZE_TEXTS, "sha": SHA_TEXTS,
-               "keys": KEY_ARGS, "iso": ISO_ARGS, "scenarios": SCENARIOS}
+               "keys": KEY_ARGS, "iso": ISO_ARGS, "scenarios": SCENARIOS,
+               "naive_batch": {"pre": naive_pre_dicts, "ref": REF, "notes": naive_notes, "guard_results": guard_res,
+                               "py_expected": naive_py}}
     p = subprocess.run([NODE, str(ROOT / "tests" / "js_parity_runner.js")], input=json.dumps(payload),
                        capture_output=True, text=True, timeout=120)
     assert p.returncode == 0, p.stderr
-    return json.loads(p.stdout)
+    out = json.loads(p.stdout)
+    out["_naive_py_expected"] = naive_py
+    return out
 
 
 def same(a, b):
@@ -218,3 +234,7 @@ def test_case_volume_and_coverage(js):
     assert {"BLOCKED_IDEMPOTENT_REPLAY", "OVERRIDDEN_APPROVED", "UNDONE_ROLLED_BACK", "REJECTED_DUPLICATE"} <= statuses
     errors = {t["error"][0] for sc_ in js["scenarios"] for t in sc_["trace"] if "error" in t}
     assert errors == {"OverrideRejected", "InvalidTransition"}
+
+
+def test_naive_batch_parity(js):
+    assert same(js["_naive_py_expected"], js["naive_batch"])
