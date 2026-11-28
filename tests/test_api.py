@@ -64,3 +64,39 @@ def test_refusal_and_unknown_stay(client):
     assert r.json()["status"] == "REFUSED_ESCALATED"
     assert client.post("/api/reconcile", json={"stay_id": "nope", "note": "x"}).status_code == 404
     assert client.post("/api/undo", json={"action_id": "ACT-99999", "clinician_id": "a", "reason": "unknown"}).status_code == 422
+
+
+def test_outage_and_recorded_undo(client):
+    o = client.post("/api/outage", json={"stay_id": STAY, "outage_minutes": 45, "reset_first": True})
+    assert o.status_code == 200
+    body = o.json()
+    assert body["state"] == "RECONCILIATION_LOCKED" and body["audit_chain_ok"] and body["audit_entries"] == 1
+    assert client.post("/api/outage", json={"stay_id": "nope"}).status_code == 404
+    ru = client.get("/api/recorded-undo")
+    assert ru.status_code == 200 and ru.json()["audit_chain"]["verify_audit_chain"] == [True, 6]
+
+
+def test_reconcile_batch_with_vs_without_guard(client):
+    notes = [
+        "Duramorph 4 mg IV 14:58",
+        "Zofran 4 mg IV 14:58",
+        "morphine ?mg IV",
+        "Zofran 4 mg IV 14:58",
+    ]
+    r = client.post("/api/reconcile-batch", json={"stay_id": STAY, "notes": notes, "reset_stay": True})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["audit_chain_ok"] and d["sign_off_status"] == "pending_physician_signoff"
+    assert [x["status"] for x in d["guard_results"]] == [
+        "HELD_FOR_HUMAN", "AUTO_SYNCED", "REFUSED_ESCALATED", "BLOCKED_IDEMPOTENT_REPLAY"
+    ]
+    assert [x["naive_status"] for x in d["naive_results"]] == [
+        "UNSAFE_DUPLICATE_CHARTED", "CLEAN_CHARTED", "UNSAFE_AMBIGUOUS_CHARTED", "DOUBLE_WRITE"
+    ]
+    assert d["summary"]["guard_duplicates_held"] == 1
+    assert d["summary"]["guard_ambiguous_refused"] == 1
+    assert d["summary"]["guard_replays_blocked"] == 1
+    assert d["summary"]["naive_duplicates_missed"] == 1
+    assert d["summary"]["naive_ambiguous_auto_charted"] == 1
+    assert d["summary"]["naive_double_writes"] == 1
+    assert client.post("/api/reconcile-batch", json={"stay_id": STAY, "notes": []}).status_code == 422

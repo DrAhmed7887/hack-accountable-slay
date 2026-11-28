@@ -1,7 +1,7 @@
 # Judge map: Accountable Agents
 
 Research prototype on real MIMIC-IV-ED Demo v2.2 (ODbL-1.0) timelines. Rules: `pending_physician_signoff`. Not clinically validated.
-Fastest check (about 30 seconds): `python3 -m http.server 8000`, open `/web/`, press `Simulate 45-min EHR Outage`, then `Run 3-Shard Check`.
+Fastest check (about 30 seconds): `PYTHONPATH=src uvicorn api.app:app --port 8000`, open `/` (**ER Workstation** tab), step through **Connection Drops** -> **Reconnect: Without vs With Guard**, or click **Auto-Play Shift Story**. (Static fallback: `python3 -m http.server 8000`, open `/web/`.)
 
 | Criterion | Where to look | Command |
 |---|---|---|

@@ -17,7 +17,8 @@
       <span class="wordmark">DowntimeMAR Guard</span>
       <p class="notice">Research prototype · MIMIC-IV-ED Demo v2.2 (ODbL-1.0) · Rules pending physician sign-off</p>
       <div class="tabs" role="tablist" aria-label="Views">
-        <button class="tab" role="tab" id="tab-btn-sandbox" aria-controls="panel-sandbox" aria-selected="true">Outage Sandbox</button>
+        <button class="tab" role="tab" id="tab-btn-er" aria-controls="panel-er" aria-selected="true">ER Workstation (With vs Without)</button>
+        <button class="tab" role="tab" id="tab-btn-sandbox" aria-controls="panel-sandbox" aria-selected="false" tabindex="-1">Outage Sandbox</button>
         <button class="tab" role="tab" id="tab-btn-evidence" aria-controls="panel-evidence" aria-selected="false" tabindex="-1">Benchmark &amp; Evidence</button>
         <button class="tab" role="tab" id="tab-btn-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Decision Map &amp; Audit</button>
       </div>
@@ -38,8 +39,116 @@
       <dl class="strip" id="strip" aria-label="Head-to-head benchmark, seed 42"></dl>
     </section>
 
+    <!-- ER Workstation (With vs Without) -->
+    <section id="panel-er" role="tabpanel" aria-labelledby="tab-btn-er" class="er-workstation">
+      <section class="card er-topbar" aria-labelledby="h-er-bed">
+        <div class="er-bed-row">
+          <div class="er-bed-select">
+            <h2 id="h-er-bed">ER bedside eMAR workstation</h2>
+            <label class="field" for="er-stay-select">ED bay and MIMIC-IV-ED Demo patient stay</label>
+            <select id="er-stay-select"></select>
+          </div>
+          <div class="er-telemetry">
+            <div class="status" role="status" aria-live="polite">
+              <span class="dot" id="er-conn-dot"></span>
+              <span id="er-conn-label">CONNECTED: HL7/FHIR eMAR Sync OK</span>
+            </div>
+            <p class="meta" id="er-transport-label">Checking backend connection...</p>
+          </div>
+        </div>
+
+        <div class="er-story-bar" aria-label="ER shift walkthrough">
+          <div class="er-steps" role="group" aria-label="Shift steps">
+            <button class="btn step-btn active" id="er-step-1" type="button">1. Normal ER Shift</button>
+            <button class="btn step-btn" id="er-step-2" type="button">2. Connection Drops</button>
+            <button class="btn step-btn" id="er-step-3" type="button">3. Nurse Paper Charting</button>
+            <button class="btn step-btn" id="er-step-4" type="button">4. Reconnect: Without vs With Guard</button>
+            <button class="btn step-btn" id="er-step-5" type="button">5. Nurse Action &amp; Undo</button>
+          </div>
+          <div class="actions tight">
+            <button class="btn primary" id="er-autoplay-btn" type="button">Auto-Play Shift Story</button>
+            <button class="btn" id="er-reset-btn" type="button">Reset Shift</button>
+          </div>
+        </div>
+        <p class="meta" id="er-story-caption" role="status"></p>
+      </section>
+
+      <div class="er-prep-grid">
+        <section class="card" aria-labelledby="h-er-emar">
+          <div class="card-head">
+            <h2 id="h-er-emar">Bedside eMAR timeline (pre-outage record)</h2>
+            <span class="meta" id="er-stay-meta"></span>
+          </div>
+          <div class="error-box" id="er-outage-banner" role="status" hidden>
+            EHR connection lost. Auto-charting locked. Nurses chart on paper until reconnect.
+          </div>
+          <div class="scroll">
+            <table class="data">
+              <thead><tr><th scope="col">charttime</th><th scope="col">medication</th><th scope="col">canonical</th><th scope="col">class</th><th scope="col">ISMP tier</th></tr></thead>
+              <tbody id="er-emar-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-er-paper">
+          <div class="card-head">
+            <h2 id="h-er-paper">Paper downtime MAR sheet</h2>
+            <span class="meta">Edit, add unseen notes, then reconnect</span>
+          </div>
+          <ul class="paper-list" id="er-paper-list"></ul>
+          <div class="paper-add">
+            <input id="er-custom-note" type="text" autocomplete="off" placeholder="Add unseen paper note, e.g. Lovenox 40mg SQ 14:15 or morphine ?mg">
+            <button class="btn" id="er-add-note-btn" type="button">Add Paper Note</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="er-reconcile-btn" type="button">Reconnect: Compare Without vs With Guard</button>
+            <span class="hint" id="er-batch-status" role="status"></span>
+          </div>
+        </section>
+      </div>
+
+      <section class="er-compare" id="er-compare-grid" aria-label="Without Guard versus With DowntimeMAR Guard">
+        <section class="card er-col-without" aria-labelledby="h-without">
+          <div class="card-head">
+            <h2 id="h-without">Standard EHR re-entry (Without Guard)</h2>
+            <span class="tone-dup" id="er-without-badge">Awaiting reconnect</span>
+          </div>
+          <p class="meta" id="er-without-reaction">When the link drops and returns, nurses re-key paper notes manually under ED load. Exact string checks miss brand names, class overlaps, and ambiguous handwriting.</p>
+          <div class="er-rows" id="er-without-list"></div>
+        </section>
+
+        <section class="card er-col-with" aria-labelledby="h-with">
+          <div class="card-head">
+            <h2 id="h-with">Connected eMAR (With DowntimeMAR Guard)</h2>
+            <span class="tone-clean" id="er-with-badge">Awaiting reconnect</span>
+          </div>
+          <p class="meta" id="er-with-reaction">The 3-shard Guard syncs clean orders, puts a hard stop on high-alert duplicates, refuses ambiguous notes, and requires a named clinician, reason, and undo trail.</p>
+          <div class="human-fields">
+            <div><label class="field" for="er-clin-id">Clinician ID</label><input id="er-clin-id" type="text" autocomplete="off" placeholder="e.g. rn_charge_1"></div>
+            <div><label class="field" for="er-reason">Override / reject / undo reason (5+ chars)</label><input id="er-reason" type="text" autocomplete="off" placeholder="Required clinical reason"></div>
+          </div>
+          <p class="error-box" id="er-human-error" role="alert" hidden></p>
+          <div class="er-rows" id="er-with-list"></div>
+        </section>
+      </section>
+
+      <section class="card" aria-labelledby="h-er-delta">
+        <div class="card-head">
+          <h2 id="h-er-delta">Shift impact delta and verifiable audit trail</h2>
+          <span class="chain" id="er-chain-badge" role="status"></span>
+        </div>
+        <dl class="strip er-delta-strip" id="er-delta"></dl>
+        <div class="scroll">
+          <table class="data">
+            <thead><tr><th scope="col">seq</th><th scope="col">action_type</th><th scope="col">verdict</th><th scope="col">actor</th><th scope="col">reason</th><th scope="col">entry_hash</th></tr></thead>
+            <tbody id="er-audit-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
     <!-- Outage Sandbox -->
-    <section id="panel-sandbox" role="tabpanel" aria-labelledby="tab-btn-sandbox" class="grid-sandbox">
+    <section id="panel-sandbox" role="tabpanel" aria-labelledby="tab-btn-sandbox" class="grid-sandbox" hidden>
       <div class="col-left">
         <section class="card" aria-labelledby="h-stay">
           <h2 id="h-stay">Stay and pre-outage administrations</h2>
