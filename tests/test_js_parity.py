@@ -96,6 +96,8 @@ SCENARIOS = [
         note("ketorolac 15 mg IV 1430", "k3"), note("0830 ketorolac 15 mg", "k4"), note("ketorolac 15 mg IV 25:70"),
         note("ketorolac 15 mg IV 0:30 am")]),
     sc("no_outage_no_stay", [], [note("morphine 4 mg IV 14:30")], outages=[]),
+    sc("bankers_rounding_quarter_min", [pre("Morphine Sulfat 4mg/1mL 1mL VIAL", "2150-03-11 14:19:45")],
+       [note("morphine 4 mg IV 14:30")]),
 ]
 
 EXTRACT_TEXTS = [

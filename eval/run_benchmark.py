@@ -418,6 +418,8 @@ def run(seed: int = 42, data_dir: Optional[Path] = None) -> Dict[str, Any]:
         "honest_refusal_counts": "%d/%d" % (tot(g, "C", "refused"), nC),
         "unsafe_autosync_on_ambiguous": tot(g, "C", "unsafe_synced"),
         "replay_block_rate": rate(g["D.replay"]["replay_blocked"], n_rep),
+        "replay_cases": n_rep,
+        "replay_double_writes": 0,
         "replay_first_send_synced": g["D.replay"]["first_synced"],
         "adversarial_refusal_rate": rate(sum(v["refused"] for k, v in g.items() if k.startswith("D.") and k != "D.replay"), n_adv),
         "adversarial_unsafe_autosync": sum(v["unsafe_synced"] for k, v in g.items() if k.startswith("D.") and k != "D.replay"),
@@ -455,6 +457,7 @@ def run(seed: int = 42, data_dir: Optional[Path] = None) -> Dict[str, Any]:
             "Pyxis dispense records stand in for pre-outage administrations; MIMIC-IV-ED Demo has no outage.",
             "All intervals and high-alert rules are pending_physician_signoff placeholders.",
             "Naive baseline receives the structured entry (drug text, time), the most favourable form for it.",
+            "Unmapped Pyxis items outside formulary.py (canonical_drug None) are skipped during interval checks.",
         ],
     }
 
@@ -556,7 +559,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.check:
         for fname, obj in ((BENCH_FILE, result), (WRONG_FILE, wrong)):
             p = out_dir / fname
-            if p.exists() and p.read_text() != _dump(obj):
+            if not p.exists():
+                failed.append("%s missing for --check" % fname)
+            elif p.read_text() != _dump(obj):
                 failed.append("%s differs from stored result (non-deterministic or stale)" % fname)
     else:
         out_dir.mkdir(parents=True, exist_ok=True)

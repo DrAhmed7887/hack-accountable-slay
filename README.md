@@ -12,7 +12,7 @@ Every step is appended to a SHA-256 hash-chained audit log, and every human over
 
 ## Try it
 
-Offline, no keys, no network:
+CLI and tests run offline, no keys, no network:
 
 ```bash
 PYTHONPATH=src python3 -m downtime_guard.cli demo
@@ -83,6 +83,7 @@ Judge map: `JUDGES.md`. Every claim mapped to a file and key: `CLAIMS.md`. Data:
 - Paper notes are synthetic and generated from the same formulary the Guard uses. The benchmark shows engineering consistency and regression safety, not clinical validity.
 - Pyxis dispenses stand in for pre-outage administrations; MIMIC-IV-ED Demo contains no outage and no paper charting.
 - All intervals, dose bounds and ISMP tiers are placeholders `pending_physician_signoff`. This is not validated for clinical use.
-- The parser covers the formulary in `formulary.py`. Unknown drugs and handwriting are refused or escalated, not guessed. Input is typed text, not images.
+- The parser covers the formulary in `formulary.py`. Unmapped Pyxis items (`canonical_drug` None) are skipped during interval comparison, and unknown drugs are refused or escalated. Input is typed text, not images.
+- Outage window checks flag out-of-window paper timestamps as reasons without changing the hold/clean verdict; web fonts load from Google Fonts when online with system fallbacks offline.
 - The naive baseline is one simple strategy, not a vendor product, so the comparison is an engineering reference only.
 - State is in memory with no authentication, persistence or EHR integration. The audit log proves tampering is detectable, not that a deployment is secure.

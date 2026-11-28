@@ -25,7 +25,7 @@ Reproduce: `python3 eval/run_benchmark.py --seed 42 --check`. B = `eval/results/
 | 20 minute clock-skew buffer; 0.80 confidence floor | `shard2_reconcile.py` | `DEFAULT_CLOCK_SKEW_MINUTES`, `CONFIDENCE_FLOOR` |
 | ISO 14971 style severity × P1 × P2 | `formulary.py` | `compute_iso14971`; test `test_iso14971_scoring_and_signoff` |
 | SERV can only confirm, fails closed | `shard1_extract.py`, `serv_adapter.py` | `extract_with_serv_advisory`; tests `test_advisory_*`, `test_serv_adapter.py` |
-| Browser engine equals Python engine (hashes included) | `web/engine.js` | `tests/test_js_parity.py` |
+| Browser engine equals Python engine (ASCII input + banker's rounding + hashes) | `web/engine.js` | `tests/test_js_parity.py` |
 | Browser replay reproduces the recorded hashes | `web/app.js`, R | `replayRecorded`, `audit_log[].entry_hash` |
 | Page works with no backend | `web/data/bundle.js` | `scripts/export_web_bundle.py` |
 | API mirrors the engine | `api/app.py` | `tests/test_api.py` |

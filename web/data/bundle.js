@@ -17,6 +17,8 @@ window.DOWNTIME_BUNDLE = {
    "honest_refusal_counts": "49/49",
    "honest_refusal_rate_ambiguous": 1.0,
    "replay_block_rate": 1.0,
+   "replay_cases": 16,
+   "replay_double_writes": 0,
    "replay_first_send_synced": 16,
    "silent_drops": 0,
    "unsafe_autosync_on_ambiguous": 0
@@ -32,7 +34,8 @@ window.DOWNTIME_BUNDLE = {
    "Paper notes are synthetic and generated from the same formulary the Guard uses: this tests engineering consistency and regression safety, not clinical validity.",
    "Pyxis dispense records stand in for pre-outage administrations; MIMIC-IV-ED Demo has no outage.",
    "All intervals and high-alert rules are pending_physician_signoff placeholders.",
-   "Naive baseline receives the structured entry (drug text, time), the most favourable form for it."
+   "Naive baseline receives the structured entry (drug text, time), the most favourable form for it.",
+   "Unmapped Pyxis items outside formulary.py (canonical_drug None) are skipped during interval checks."
   ],
   "n_cases": 257,
   "n_real_stays_used": 165,

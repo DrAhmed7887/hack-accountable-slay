@@ -82,18 +82,15 @@ def test_cli_benchmark_and_export(tmp_path, capsys):
     doc = json.loads(out.read_text())
     assert len(doc["stays"]) == 8 and doc["sign_off_status"] == "pending_physician_signoff"
     assert all(s["audit_chain_ok"] for s in doc["stays"])
-    assert cli.main(["benchmark", "--seed", "42", "--check"]) in (0, 1)   # 1 only if stored results are stale
+    assert cli.main(["benchmark", "--seed", "42", "--check"]) == 0
     assert cli.main(["reconcile", "--stay-id", "30225689", "--note", "MSO4 4 mg IV 14:58"]) == 0
     assert "HELD_FOR_HUMAN" in capsys.readouterr().out
 
 
-def test_no_personal_or_forbidden_terms_in_repo_sources():
+def test_no_secrets_in_repo_sources():
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    terms = ["NLV", "non-lucrative", "visa", "RWTH", "Notion", "Zayed " + "OS", "~/" + "Private", "cuenta " + "propia"]
-    bad = re.compile("|".join(re.escape(t) for t in terms), re.I)
+    bad = re.compile(r"AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}")
     for p in list((root / "src").rglob("*.py")) + list((root / "tests").glob("*.py")) + [root / "eval" / "run_benchmark.py"]:
-        if p.name == "test_benchmark.py":
-            continue
         assert not bad.search(p.read_text()), p

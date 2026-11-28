@@ -57,7 +57,7 @@
   function renderStrip() {
     var g = B.benchmark.guard, n = B.benchmark.naive_exact_reentry_baseline;
     var refuseDen = denomOf(g.honest_refusal_counts);
-    var replayDen = g.replay_first_send_synced;
+    var replayDen = g.replay_cases;
     var items = [
       ["Duplicate catch", g.duplicate_catch_counts, n.duplicate_catch_counts],
       ["Honest refusal on ambiguous notes", g.honest_refusal_counts, frac(n.honest_refusal_rate_ambiguous, refuseDen)],
@@ -76,7 +76,7 @@
     var b = B.benchmark, g = b.guard, n = b.naive_exact_reentry_baseline, s = b.strata;
     $("bench-meta").textContent = "Seed " + b.seed + ", " + b.n_cases + " cases on " + b.n_real_stays_used +
       " real stays. " + b.dataset + ". Guard minus naive duplicate recall: " + Math.round(b.guard_minus_naive_duplicate_recall * 100) + " points. Rules: " + b.sign_off_status + ".";
-    var hiDen = denomOf(g.high_alert_catch_counts), refDen = denomOf(g.honest_refusal_counts), repDen = g.replay_first_send_synced;
+    var hiDen = denomOf(g.high_alert_catch_counts), refDen = denomOf(g.honest_refusal_counts), repDen = g.replay_cases;
     var rows = [
       ["A true duplicates", s.A_true_duplicates, "Duplicate catch", g.duplicate_catch_counts, n.duplicate_catch_counts],
       ["", "", "High-alert catch", g.high_alert_catch_counts, frac(n.high_alert_catch_rate, hiDen)],
@@ -84,7 +84,7 @@
       ["C ambiguous notes", s.C_ambiguous, "Honest refusal", g.honest_refusal_counts, frac(n.honest_refusal_rate_ambiguous, refDen)],
       ["", "", "Unsafe auto-syncs", String(g.unsafe_autosync_on_ambiguous), String(n.unsafe_autosync_on_ambiguous)],
       ["D replay and adversarial", s.D_replay_and_adversarial, "Replay block", frac(g.replay_block_rate, repDen), frac(n.replay_block_rate, repDen)],
-      ["", "", "Replay double writes", "0", String(n.replay_double_writes)],
+      ["", "", "Replay double writes", String(g.replay_double_writes), String(n.replay_double_writes)],
       ["", "", "Adversarial unsafe auto-syncs", String(g.adversarial_unsafe_autosync), String(n.adversarial_unsafe_autosync)]
     ];
     var t = clear($("bench-table"));

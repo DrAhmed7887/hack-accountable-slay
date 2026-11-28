@@ -111,7 +111,16 @@
     return s;
   }
 
-  function pyRound(x, nd) { return Number(x.toFixed(nd)); }
+  function pyRound(x, nd) {
+    var factor = Math.pow(10, nd);
+    var scaled = x * factor;
+    var sign = scaled < 0 ? -1 : 1;
+    var abs = Math.abs(scaled);
+    var floor = Math.floor(abs);
+    var diff = abs - floor;
+    var rounded = Math.abs(diff - 0.5) < 1e-12 ? (floor % 2 === 0 ? floor : floor + 1) : Math.round(abs);
+    return (sign * rounded) / factor;
+  }
 
   function pyStr(v) { return v === null || v === undefined ? "None" : String(v); }
 
