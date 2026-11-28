@@ -5,7 +5,7 @@ Fastest check (about 30 seconds): `PYTHONPATH=src uvicorn api.app:app --port 800
 
 | Criterion | Where to look | Command |
 |---|---|---|
-| **30% Works beyond the demo** | Any unseen free-text note runs live in the sandbox. 257-case seeded benchmark, 4 strata, plus a naive baseline. JS port checked against Python on 76 parity cases. | `pytest -q && python3 eval/run_benchmark.py --seed 42 --check` |
+| **30% Works beyond the demo** | Any unseen free-text note runs live in the sandbox. 257-case seeded benchmark, 4 strata, plus a naive baseline. JS port checked against Python on 83 parity cases. | `pytest -q && python3 eval/run_benchmark.py --seed 42 --check` |
 | **25% Solves a real task** | Reconciling paper MAR entries after an EHR outage: `src/downtime_guard/shard2_reconcile.py`, `formulary.py`. 100/100 duplicates caught vs 15/100; 0/60 false blocks. | `python3 eval/run_benchmark.py --seed 42` |
 | **25% Fails honestly** | Low confidence is refused, never guessed: 49/49 ambiguous notes refused, 0 unsafe auto-syncs. Empty clinician ID or short reason is refused in the UI. SERV is advisory and fail-closed. | `pytest -q tests/test_shard1_extract.py tests/test_shard3_actions.py` |
 | **20% Shows the work** | `CLAIMS.md` maps each claim to a file and JSON key. `DATA_CARD.md` discloses what is real and synthetic. Limitations are listed in `README.md` and `eval/results/benchmark_v1.json` (`limitations`). | `PYTHONPATH=src python3 -m downtime_guard.cli demo` |
