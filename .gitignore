@@ -1,0 +1,8 @@
+THREAD_START.md
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+*.log
+.DS_Store

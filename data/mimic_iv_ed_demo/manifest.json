@@ -1,0 +1,31 @@
+{
+  "LICENSE.txt": {
+    "url": "https://physionet.org/files/mimic-iv-ed-demo/2.2/LICENSE.txt",
+    "bytes": 25815,
+    "sha256": "bcdfcd4f31c790e30fb645dc36414907172405897adff329ad379eed85d12017"
+  },
+  "edstays.csv.gz": {
+    "url": "https://physionet.org/files/mimic-iv-ed-demo/2.2/ed/edstays.csv.gz",
+    "bytes": 6258,
+    "sha256": "fc185cb111a70e9dfd8457c6e1da4f9366dee729e072282995dcd7045a5a3c52",
+    "rows": 222
+  },
+  "pyxis.csv.gz": {
+    "url": "https://physionet.org/files/mimic-iv-ed-demo/2.2/ed/pyxis.csv.gz",
+    "bytes": 12430,
+    "sha256": "9019853bc68c0467ee26d3dcedf4d3dcbaa7a01ffb2f819adb99b2072fa84ec0",
+    "rows": 1082
+  },
+  "medrecon.csv.gz": {
+    "url": "https://physionet.org/files/mimic-iv-ed-demo/2.2/ed/medrecon.csv.gz",
+    "bytes": 39662,
+    "sha256": "efdab040cede0ef19997d6c5f55f3e8cbaccdfdf7b502fc779420ddcbf47804c",
+    "rows": 2764
+  },
+  "triage.csv.gz": {
+    "url": "https://physionet.org/files/mimic-iv-ed-demo/2.2/ed/triage.csv.gz",
+    "bytes": 5489,
+    "sha256": "086dadcb49adc5f24bdda0e342ec9cf0fbcb2e9595516c5c101d408434e1e09b",
+    "rows": 222
+  }
+}
