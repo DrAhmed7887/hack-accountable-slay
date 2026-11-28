@@ -8,7 +8,7 @@
 - **Track Choice & Rationale:** **Community & Operations**
   - *Rationale:* Unplanned EHR downtimes hit emergency department clinical operations directly, spiking nurse workload and forcing rushed manual paper-to-eMAR re-entry. ChartLock protects frontline ED medication operations with deterministic safety holds, honest ambiguity refusals, idempotent replay blocking, and reversible human accountability.
 - **Repository:** `https://github.com/DrAhmed7887/hack-accountable-slay`
-- **Live Interactive Demo:** `https://drahmed7887.github.io/hack-accountable-slay/` `[enable Pages at G5]`
+- **Live Interactive Demo:** `https://drahmed7887.github.io/hack-accountable-slay/`
 - **Local Live Server (30-second judge check):** `PYTHONPATH=src uvicorn api.app:app --port 8000` (or static fallback `python3 -m http.server 8000` -> `/web/`)
 
 ---

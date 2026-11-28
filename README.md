@@ -2,6 +2,8 @@
 
 **Research prototype. Not a medical device. Formulary rules are physician-reviewed prototype guardrails (`physician_reviewed_prototype`), not clinically validated.**
 
+**Live Demo (no setup, ~30 s):** https://drahmed7887.github.io/hack-accountable-slay/
+
 **Buyer:** Hospital patient-safety and clinical IT leads who own EHR downtime and uptime recovery procedures.
 **Stake:** When an EHR goes down, nurses chart on paper; when it comes back, someone re-keys those entries by hand. A repeated high-alert dose, or a guessed illegible note, can reach a patient.
 **Headline outcome:** **`100/100` duplicates caught vs `15/100` naive · `49/49` ambiguous notes refused · `0` unsafe auto-syncs · `16/16` replays blocked** on `257` cases across `165` real MIMIC-IV-ED Demo v2.2 stays.

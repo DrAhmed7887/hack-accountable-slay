@@ -1,7 +1,7 @@
 # Judge map: ChartLock (Accountable Agents)
 
 Research prototype on real MIMIC-IV-ED Demo v2.2 (ODbL-1.0) timelines. Formulary rules are physician-reviewed prototype guardrails (`physician_reviewed_prototype`), not clinically validated. Not a medical device.
-Fastest check (about 30 seconds): `PYTHONPATH=src uvicorn api.app:app --port 8000`, open `/` (**ER Workstation** tab), step through **Connection Drops** -> **Reconnect: Without vs With ChartLock**, or click **Auto-Play Shift Story**. (Static fallback: `python3 -m http.server 8000`, open `/web/`.)
+Fastest check (about 30 seconds): open the live workspace at https://drahmed7887.github.io/hack-accountable-slay/ (or run locally: `PYTHONPATH=src uvicorn api.app:app --port 8000` at `/`), step through **Connection Drops** -> **Reconnect: Without vs With ChartLock**, or click **Auto-Play Shift Story**. (Static fallback: `python3 -m http.server 8000`, open `/web/`.)
 
 | Criterion | Where to look | Command |
 |---|---|---|
