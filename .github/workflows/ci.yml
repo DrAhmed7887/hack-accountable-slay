@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install test dependencies
+        run: python -m pip install pytest fastapi httpx
+      - name: Unit, parity (Node) and API tests
+        run: pytest -q
+      - name: Benchmark invariants
+        run: python3 eval/run_benchmark.py --seed 42 --check
+      - name: Export web data
+        run: PYTHONPATH=src python3 -m downtime_guard.cli export-web-data --out /tmp/showcase.json

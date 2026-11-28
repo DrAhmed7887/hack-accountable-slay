@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="DowntimeMAR Guard workflow: one paper note traced through Shard 1, the optional SERV advisory, Shard 2 and Shard 3">
+<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap');</style>
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker></defs>
+<rect width="1600" height="900" fill="#f8fafc"/>
+<text x="40" y="72" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#0f172a" text-anchor="start">One paper note, traced through the Guard</text>
+<text x="40" y="112" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">Real MIMIC-IV-ED Demo stay 31660580, computed by the engine</text>
+<rect x="40" y="140" width="1520" height="70" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+<text x="64" y="188" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">Paper note:</text>
+<text x="214" y="192" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="34" font-weight="500" fill="#0f172a" text-anchor="start">Lovenox 40mg SQ 14:15</text>
+<rect x="40" y="260" width="342" height="338" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+<text x="64" y="314" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#1d4ed8" text-anchor="start">Shard 1</text>
+<text x="64" y="350" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="24" font-weight="500" fill="#475569" text-anchor="start">shard1_extract.py</text>
+<text x="64" y="388" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">enoxaparin, 40 mg, SQ</text>
+<text x="64" y="424" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">time 14:15, conf 0.95</text>
+<line x1="386" y1="429" x2="426" y2="429" stroke="#1d4ed8" stroke-width="4" marker-end="url(#ah)"/>
+<rect x="432" y="260" width="342" height="338" rx="14" fill="#ffffff" stroke="#475569" stroke-width="3" stroke-dasharray="12 8"/>
+<text x="456" y="314" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#475569" text-anchor="start">Optional SERV</text>
+<text x="456" y="350" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="24" font-weight="500" fill="#475569" text-anchor="start">serv_adapter.py</text>
+<text x="456" y="388" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">Advisory only, off here</text>
+<text x="456" y="424" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">Confirms what the parser</text>
+<text x="456" y="460" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">read; never fills a gap</text>
+<line x1="778" y1="429" x2="818" y2="429" stroke="#1d4ed8" stroke-width="4" marker-end="url(#ah)"/>
+<rect x="824" y="260" width="342" height="338" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+<text x="848" y="314" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#1d4ed8" text-anchor="start">Shard 2</text>
+<text x="848" y="350" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="24" font-weight="500" fill="#475569" text-anchor="start">shard2_reconcile.py</text>
+<text x="848" y="382" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="24" font-weight="500" fill="#475569" text-anchor="start">+ formulary.py</text>
+<text x="848" y="420" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">vs heparin 19:46</text>
+<text x="848" y="456" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">gap 331 min, window 740</text>
+<text x="848" y="492" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#b91c1c" text-anchor="start">DUPLICATE_HARD_HOLD</text>
+<text x="848" y="528" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">risk 5 × 5 × 4 = 100</text>
+<line x1="1170" y1="429" x2="1210" y2="429" stroke="#1d4ed8" stroke-width="4" marker-end="url(#ah)"/>
+<rect x="1216" y="260" width="342" height="338" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+<text x="1240" y="314" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#1d4ed8" text-anchor="start">Shard 3</text>
+<text x="1240" y="350" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="24" font-weight="500" fill="#475569" text-anchor="start">shard3_actions.py</text>
+<text x="1240" y="388" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">Held for a named human</text>
+<text x="1240" y="424" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">Override needs a reason</text>
+<text x="1240" y="460" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">Undo + SHA-256 audit log</text>
+<line x1="1387" y1="602" x2="1387" y2="632" stroke="#1d4ed8" stroke-width="4" marker-end="url(#ah)"/>
+<rect x="40" y="638" width="1520" height="96" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+<text x="64" y="678" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#1d4ed8" text-anchor="start">SHA-256 audit log</text>
+<text x="64" y="714" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">seq, action_type, verdict, prev_hash, entry_hash: each entry hashes the one before it</text>
+<text x="40" y="864" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">Research prototype. Rules pending_physician_signoff.</text>
+</svg>

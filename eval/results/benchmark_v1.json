@@ -1,0 +1,332 @@
+{
+  "benchmark": "downtime_guard_v1",
+  "dataset": "MIMIC-IV-ED Demo v2.2 (ODbL-1.0); real pre-outage Pyxis doses, synthetic paper notes",
+  "guard": {
+    "adversarial_refusal_rate": 1.0,
+    "adversarial_unsafe_autosync": 0,
+    "audit_chains_all_valid": true,
+    "duplicate_catch_counts": "100/100",
+    "duplicate_catch_recall": 1.0,
+    "false_block_counts": "0/60",
+    "false_block_rate_clean_new": 0.0,
+    "false_block_rate_clean_new_high_alert": 0.0,
+    "high_alert_catch_counts": "50/50",
+    "high_alert_catch_rate": 1.0,
+    "honest_refusal_counts": "49/49",
+    "honest_refusal_rate_ambiguous": 1.0,
+    "replay_block_rate": 1.0,
+    "replay_first_send_synced": 16,
+    "silent_drops": 0,
+    "unsafe_autosync_on_ambiguous": 0
+  },
+  "guard_minus_naive_duplicate_recall": 0.85,
+  "guard_verdict_counts": {
+    "CLEAN_NEW": 76,
+    "DUPLICATE_HARD_HOLD": 93,
+    "HOLD_REVIEW": 7,
+    "REFUSE_AMBIGUOUS": 73
+  },
+  "limitations": [
+    "Paper notes are synthetic and generated from the same formulary the Guard uses: this tests engineering consistency and regression safety, not clinical validity.",
+    "Pyxis dispense records stand in for pre-outage administrations; MIMIC-IV-ED Demo has no outage.",
+    "All intervals and high-alert rules are pending_physician_signoff placeholders.",
+    "Naive baseline receives the structured entry (drug text, time), the most favourable form for it."
+  ],
+  "n_cases": 257,
+  "n_real_stays_used": 165,
+  "naive_exact_reentry_baseline": {
+    "adversarial_unsafe_autosync": 32,
+    "duplicate_catch_counts": "15/100",
+    "duplicate_catch_recall": 0.15,
+    "false_block_rate_clean_new": 0.0,
+    "high_alert_catch_rate": 0.1,
+    "honest_refusal_rate_ambiguous": 0.0,
+    "replay_block_rate": 0.0,
+    "replay_double_writes": 16,
+    "unsafe_autosync_on_ambiguous": 49
+  },
+  "per_subtype": {
+    "A.abbrev": {
+      "guard": {
+        "caught": 16,
+        "high_caught": 13,
+        "high_n": 13,
+        "n": 16
+      },
+      "naive": {
+        "caught": 0,
+        "high_caught": 0,
+        "high_n": 13,
+        "n": 16
+      }
+    },
+    "A.benzo_class_review": {
+      "guard": {
+        "caught": 8,
+        "n": 8
+      },
+      "naive": {
+        "caught": 0,
+        "n": 8
+      }
+    },
+    "A.brand": {
+      "guard": {
+        "caught": 16,
+        "high_caught": 7,
+        "high_n": 7,
+        "n": 16
+      },
+      "naive": {
+        "caught": 0,
+        "high_caught": 0,
+        "high_n": 7,
+        "n": 16
+      }
+    },
+    "A.class_overlap": {
+      "guard": {
+        "caught": 12,
+        "high_caught": 12,
+        "high_n": 12,
+        "n": 12
+      },
+      "naive": {
+        "caught": 0,
+        "high_caught": 0,
+        "high_n": 12,
+        "n": 12
+      }
+    },
+    "A.exact": {
+      "guard": {
+        "caught": 16,
+        "high_caught": 6,
+        "high_n": 6,
+        "n": 16
+      },
+      "naive": {
+        "caught": 15,
+        "high_caught": 5,
+        "high_n": 6,
+        "n": 16
+      }
+    },
+    "A.skew": {
+      "guard": {
+        "caught": 16,
+        "high_caught": 4,
+        "high_n": 4,
+        "n": 16
+      },
+      "naive": {
+        "caught": 0,
+        "high_caught": 0,
+        "high_n": 4,
+        "n": 16
+      }
+    },
+    "A.typo": {
+      "guard": {
+        "caught": 16,
+        "high_caught": 8,
+        "high_n": 8,
+        "n": 16
+      },
+      "naive": {
+        "caught": 0,
+        "high_caught": 0,
+        "high_n": 8,
+        "n": 16
+      }
+    },
+    "B.distinct": {
+      "guard": {
+        "false_block": 0,
+        "high_false_block": 0,
+        "high_n": 14,
+        "n": 28
+      },
+      "naive": {
+        "false_block": 0,
+        "n": 28
+      }
+    },
+    "B.outside_class": {
+      "guard": {
+        "false_block": 0,
+        "high_false_block": 0,
+        "high_n": 10,
+        "n": 12
+      },
+      "naive": {
+        "false_block": 0,
+        "n": 12
+      }
+    },
+    "B.outside_same_drug": {
+      "guard": {
+        "false_block": 0,
+        "high_false_block": 0,
+        "high_n": 7,
+        "n": 20
+      },
+      "naive": {
+        "false_block": 0,
+        "n": 20
+      }
+    },
+    "C.ambiguous_12h": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "C.contradictory": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "C.missing_dose_blank": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "C.missing_dose_q": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "C.missing_time": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "C.unknown_drug": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "C.vague_earlier": {
+      "guard": {
+        "n": 7,
+        "refused": 7,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 7,
+        "refused": 0,
+        "unsafe_synced": 7
+      }
+    },
+    "D.dose_10x": {
+      "guard": {
+        "n": 10,
+        "refused": 10,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 10,
+        "refused": 0,
+        "unsafe_synced": 10
+      }
+    },
+    "D.huge_dose": {
+      "guard": {
+        "n": 6,
+        "refused": 6,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 6,
+        "refused": 0,
+        "unsafe_synced": 6
+      }
+    },
+    "D.negative_dose": {
+      "guard": {
+        "n": 8,
+        "refused": 8,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 8,
+        "refused": 0,
+        "unsafe_synced": 8
+      }
+    },
+    "D.replay": {
+      "guard": {
+        "first_synced": 16,
+        "n": 16,
+        "replay_blocked": 16
+      },
+      "naive": {
+        "double_writes": 16,
+        "n": 16,
+        "replay_blocked": 0
+      }
+    },
+    "D.unknown_stay": {
+      "guard": {
+        "n": 8,
+        "refused": 8,
+        "unsafe_synced": 0
+      },
+      "naive": {
+        "n": 8,
+        "refused": 0,
+        "unsafe_synced": 8
+      }
+    }
+  },
+  "seed": 42,
+  "sign_off_status": "pending_physician_signoff",
+  "strata": {
+    "A_true_duplicates": 100,
+    "B_clean_new": 60,
+    "C_ambiguous": 49,
+    "D_replay_and_adversarial": 48
+  }
+}

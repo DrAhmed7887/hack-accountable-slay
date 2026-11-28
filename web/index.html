@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DowntimeMAR Guard</title>
+  <meta name="description" content="Research prototype: reconcile paper MAR entries after an EHR outage without silent duplicates.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4ed8'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='white'>DM</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="wordmark">DowntimeMAR Guard</span>
+      <p class="notice">Research prototype · MIMIC-IV-ED Demo v2.2 (ODbL-1.0) · Rules pending physician sign-off</p>
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button class="tab" role="tab" id="tab-btn-sandbox" aria-controls="panel-sandbox" aria-selected="true">Outage Sandbox</button>
+        <button class="tab" role="tab" id="tab-btn-evidence" aria-controls="panel-evidence" aria-selected="false" tabindex="-1">Benchmark &amp; Evidence</button>
+        <button class="tab" role="tab" id="tab-btn-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Decision Map &amp; Audit</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <noscript><p class="error-box">This workspace runs entirely in your browser and needs JavaScript.</p></noscript>
+    <p id="load-error" class="error-box" hidden>Data bundle not found. Run <code>python3 scripts/export_web_bundle.py</code> and reload.</p>
+
+    <section class="summary" aria-label="Summary">
+      <div class="summary-copy">
+        <h1>Paper MAR re-entry after an EHR outage</h1>
+        <p><strong>Buyer:</strong> hospital patient-safety and clinical IT leads who own downtime procedures.
+          <strong>Stake:</strong> when the EHR returns, paper entries are keyed in by hand. A repeated high-alert dose or a guessed illegible note can reach a patient.
+          The Guard holds likely duplicates, refuses ambiguous notes, and puts a named human, a reason and an undo behind every override.</p>
+      </div>
+      <dl class="strip" id="strip" aria-label="Head-to-head benchmark, seed 42"></dl>
+    </section>
+
+    <!-- Outage Sandbox -->
+    <section id="panel-sandbox" role="tabpanel" aria-labelledby="tab-btn-sandbox" class="grid-sandbox">
+      <div class="col-left">
+        <section class="card" aria-labelledby="h-stay">
+          <h2 id="h-stay">Stay and pre-outage administrations</h2>
+          <label class="field" for="stay-select">MIMIC-IV-ED Demo stay</label>
+          <select id="stay-select"></select>
+          <p class="meta" id="stay-meta"></p>
+          <div class="scroll">
+            <table class="data" aria-describedby="pyxis-note">
+              <thead><tr><th scope="col">charttime</th><th scope="col">raw_name</th><th scope="col">canonical_drug</th><th scope="col">class</th><th scope="col">ISMP tier</th></tr></thead>
+              <tbody id="pyxis-body"></tbody>
+            </table>
+          </div>
+          <p class="meta" id="pyxis-note">Pyxis dispenses stand in for pre-outage administrations. Intervals and ISMP tiers: pending_physician_signoff.</p>
+        </section>
+
+        <section class="card" aria-labelledby="h-outage">
+          <h2 id="h-outage">Outage and paper note</h2>
+          <div class="outage-row">
+            <button class="btn primary" id="outage-btn" type="button">Simulate 45-min EHR Outage</button>
+            <p class="status" id="outage-status" role="status"></p>
+          </div>
+          <label class="field" for="sample-select">Quick sample</label>
+          <select id="sample-select"></select>
+          <label class="field" for="note-text">Paper MAR note (any free text)</label>
+          <textarea id="note-text" rows="3" spellcheck="false" autocomplete="off"></textarea>
+          <div class="actions">
+            <button class="btn primary" id="run-btn" type="button">Run 3-Shard Check</button>
+            <span class="hint" id="run-hint" role="status"></span>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-right">
+        <section class="card" aria-labelledby="h-map">
+          <h2 id="h-map">Live 3-Shard Decision Map</h2>
+          <div class="shards" id="shards"></div>
+          <p class="meta" id="run-summary" role="status"></p>
+        </section>
+
+        <section class="card" aria-labelledby="h-queue">
+          <h2 id="h-queue">Human Accountability Queue</h2>
+          <div class="human-fields">
+            <div><label class="field" for="clin-id">Clinician ID</label><input id="clin-id" type="text" autocomplete="off" placeholder="e.g. rn_a"></div>
+            <div><label class="field" for="reason">Reason (at least 5 characters)</label><input id="reason" type="text" autocomplete="off" placeholder="Why this decision"></div>
+          </div>
+          <p class="error-box" id="human-error" role="alert" hidden></p>
+          <div id="queue"></div>
+          <div class="actions">
+            <button class="btn" id="replay-btn" type="button">Replay Recorded Wrong Decision &amp; Undo</button>
+            <span class="hint">Starts a fresh session on the recorded stay and checks every hash against the recorded run.</span>
+          </div>
+          <ol class="replay" id="replay-steps"></ol>
+        </section>
+
+        <section class="card" aria-labelledby="h-audit">
+          <div class="card-head">
+            <h2 id="h-audit">Hash-chained audit log</h2>
+            <div class="actions tight">
+              <span class="chain" id="chain-badge" role="status"></span>
+              <button class="btn" id="verify-btn" type="button">Verify SHA-256 Chain</button>
+              <button class="btn" id="tamper-btn" type="button">Verify a tampered copy</button>
+            </div>
+          </div>
+          <div class="scroll">
+            <table class="data" id="audit-table">
+              <thead><tr><th scope="col">seq</th><th scope="col">action_type</th><th scope="col">verdict</th><th scope="col">prev_hash</th><th scope="col">entry_hash</th></tr></thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Benchmark & Evidence -->
+    <section id="panel-evidence" role="tabpanel" aria-labelledby="tab-btn-evidence" hidden>
+      <section class="card" aria-labelledby="h-bench">
+        <h2 id="h-bench">DowntimeMAR Guard vs Naive Exact Re-entry</h2>
+        <p class="meta" id="bench-meta"></p>
+        <div class="scroll"><table class="data" id="bench-table"></table></div>
+      </section>
+      <div class="two-col">
+        <section class="card" aria-labelledby="h-lim">
+          <h2 id="h-lim">Limitations</h2>
+          <ul class="plain" id="limits"></ul>
+        </section>
+        <section class="card" aria-labelledby="h-serv">
+          <h2 id="h-serv">Optional SERV advisory boundary</h2>
+          <p>SERV is an optional, fail-closed advisory layer (<code>serv_adapter.py</code>). It can only confirm what the deterministic parser already read. It can never supply a missing dose or time, fix an out-of-bounds dose, or resolve a blocking ambiguity, and any failure keeps the deterministic result. It is off in this browser demo, and no key is used here.</p>
+          <p class="meta" id="rules-note"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Decision Map & Audit -->
+    <section id="panel-map" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
+      <section class="card" aria-labelledby="h-arch">
+        <h2 id="h-arch">Three deterministic shards</h2>
+        <div class="arch">
+          <div><h3>Shard 1 Extract</h3><p><code>shard1_extract.py</code> reads a messy note into drug, dose, route and time. Every failed field lowers confidence and is named. Below 0.80 the note is refused.</p></div>
+          <div><h3>Shard 2 Reconcile</h3><p><code>shard2_reconcile.py</code> compares it with pre-outage doses inside the safety window plus a 20 minute clock-skew buffer, then scores severity × P1 × P2 (ISO 14971 style).</p></div>
+          <div><h3>Shard 3 Action</h3><p><code>shard3_actions.py</code> auto-syncs clean notes, holds duplicates for a named human, blocks replays by idempotency key, supports undo, and chains every step with SHA-256.</p></div>
+        </div>
+        <figure class="figure"><img src="../docs/workflow.svg" alt="Workflow diagram tracing one paper note through Shard 1, the optional SERV advisory, Shard 2 and Shard 3" width="1600" height="900"></figure>
+      </section>
+      <section class="card" aria-labelledby="h-rec">
+        <h2 id="h-rec">Recorded wrong decision and undo</h2>
+        <p class="meta" id="rec-meta"></p>
+        <ol class="walk" id="rec-steps"></ol>
+        <p id="rec-facts" class="meta"></p>
+        <div class="scroll">
+          <table class="data">
+            <thead><tr><th scope="col">seq</th><th scope="col">action_type</th><th scope="col">actor</th><th scope="col">verdict</th><th scope="col">reason</th><th scope="col">entry_hash</th></tr></thead>
+            <tbody id="rec-log"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Research prototype. Synthetic paper notes on real MIMIC-IV-ED Demo v2.2 (ODbL-1.0) timelines. All intervals, dose bounds and ISMP tiers are pending_physician_signoff. Not validated for clinical use.</p>
+  </footer>
+
+  <script src="data/bundle.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
