@@ -18,7 +18,7 @@ def client():
 
 def test_health_and_signoff(client):
     r = client.get("/api/health")
-    assert r.status_code == 200 and r.json()["sign_off_status"] == "pending_physician_signoff"
+    assert r.status_code == 200 and r.json()["sign_off_status"] == "physician_reviewed_prototype"
 
 
 def test_stays_and_benchmark(client):
@@ -31,7 +31,7 @@ def test_stays_and_benchmark(client):
 
 def test_serves_web_root(client):
     r = client.get("/")
-    assert r.status_code == 200 and "DowntimeMAR Guard" in r.text
+    assert r.status_code == 200 and "ChartLock" in r.text
 
 
 def test_reconcile_hold_reject_and_audit(client):
@@ -86,7 +86,7 @@ def test_reconcile_batch_with_vs_without_guard(client):
     r = client.post("/api/reconcile-batch", json={"stay_id": STAY, "notes": notes, "reset_stay": True})
     assert r.status_code == 200
     d = r.json()
-    assert d["audit_chain_ok"] and d["sign_off_status"] == "pending_physician_signoff"
+    assert d["audit_chain_ok"] and d["sign_off_status"] == "physician_reviewed_prototype"
     assert [x["status"] for x in d["guard_results"]] == [
         "HELD_FOR_HUMAN", "AUTO_SYNCED", "REFUSED_ESCALATED", "BLOCKED_IDEMPOTENT_REPLAY"
     ]

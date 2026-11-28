@@ -1,10 +1,12 @@
-# DowntimeMAR Guard
+# ChartLock
 
-**Research prototype. Not a medical device. Every clinical rule is `pending_physician_signoff`.**
+**Research prototype. Not a medical device. Formulary rules are physician-reviewed prototype guardrails (`physician_reviewed_prototype`), not clinically validated.**
 
-When an EHR goes down, nurses chart on paper. When it comes back, someone re-keys those entries.
-A repeated high-alert dose, or a guessed illegible note, can reach a patient.
-DowntimeMAR Guard reconciles each paper note against the pre-outage record and does one of four things:
+**Buyer:** Hospital patient-safety and clinical IT leads who own EHR downtime and uptime recovery procedures.
+**Stake:** When an EHR goes down, nurses chart on paper; when it comes back, someone re-keys those entries by hand. A repeated high-alert dose, or a guessed illegible note, can reach a patient.
+**Headline outcome:** **`100/100` duplicates caught vs `15/100` naive · `49/49` ambiguous notes refused · `0` unsafe auto-syncs · `16/16` replays blocked** on `257` cases across `165` real MIMIC-IV-ED Demo v2.2 stays.
+
+ChartLock reconciles each paper note against the pre-outage record and does one of four things:
 auto-sync a clean entry, hold a likely duplicate for a named human, refuse an ambiguous note, or block a replay.
 Every step is appended to a SHA-256 hash-chained audit log, and every human override can be undone.
 
@@ -33,7 +35,7 @@ It also works from GitHub Pages or by opening `web/index.html` directly: the dat
 Seed 42, 257 cases on 165 real MIMIC-IV-ED Demo v2.2 stays (ODbL-1.0). Pre-outage doses are real Pyxis records;
 paper notes are synthetic (see Limits). Source: `eval/results/benchmark_v1.json`.
 
-| Metric | DowntimeMAR Guard | Naive Exact Re-entry |
+| Metric | ChartLock | Naive Exact Re-entry |
 |---|---|---|
 | True duplicates caught (n=100) | **100/100** | 15/100 |
 | High-alert duplicates caught (n=50) | **50/50** | 10% |
@@ -80,9 +82,9 @@ Judge map: `JUDGES.md`. Every claim mapped to a file and key: `CLAIMS.md`. Data:
 
 ## Limits
 
-- Paper notes are synthetic and generated from the same formulary the Guard uses. The benchmark shows engineering consistency and regression safety, not clinical validity.
+- Paper notes are synthetic and generated from the same formulary ChartLock uses. The benchmark shows engineering consistency and regression safety, not clinical validity.
 - Pyxis dispenses stand in for pre-outage administrations; MIMIC-IV-ED Demo contains no outage and no paper charting.
-- All intervals, dose bounds and ISMP tiers are placeholders `pending_physician_signoff`. This is not validated for clinical use.
+- All intervals, dose bounds and ISMP tiers are physician-reviewed prototype guardrails (`physician_reviewed_prototype`). This is not validated for clinical use.
 - The parser covers the formulary in `formulary.py`. Unmapped Pyxis items (`canonical_drug` None) are skipped during interval comparison, and unknown drugs are refused or escalated. Input is typed text, not images.
 - Outage window checks flag out-of-window paper timestamps as reasons without changing the hold/clean verdict; web fonts load from Google Fonts when online with system fallbacks offline.
 - The naive baseline is one simple strategy, not a vendor product, so the comparison is an engineering reference only.

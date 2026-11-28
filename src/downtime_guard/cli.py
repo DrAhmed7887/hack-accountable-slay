@@ -47,7 +47,7 @@ def cmd_demo(args) -> int:
     notes = ["%s 4 mg IV %s" % ("MSO4" if pre.canonical_drug == "morphine" else pre.canonical_drug, hhmm),
              "Zofran 4 IV %s" % hhmm, "morphine ?mg IV", "pt given insulin earlier"]
     print(json.dumps(run_notes(stay, notes), indent=2))
-    print("\nResearch prototype; all clinical rules are %s." % F.SIGN_OFF_STATUS, file=sys.stderr)
+    print("\nChartLock research prototype; all clinical rules are %s." % F.SIGN_OFF_STATUS, file=sys.stderr)
     return 0
 
 
@@ -103,7 +103,7 @@ def cmd_export(args) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    p = argparse.ArgumentParser(prog="downtime-guard")
+    p = argparse.ArgumentParser(prog="downtime-guard", description="ChartLock: fail-closed paper MAR reconciliation after an EHR outage.")
     p.add_argument("--data-dir", default=None)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo").set_defaults(fn=cmd_demo)

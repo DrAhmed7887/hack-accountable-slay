@@ -29,9 +29,9 @@
     "REFUSE_AMBIGUOUS": 73
   },
   "limitations": [
-    "Paper notes are synthetic and generated from the same formulary the Guard uses: this tests engineering consistency and regression safety, not clinical validity.",
+    "Paper notes are synthetic and generated from the same formulary ChartLock uses: this tests engineering consistency and regression safety, not clinical validity.",
     "Pyxis dispense records stand in for pre-outage administrations; MIMIC-IV-ED Demo has no outage.",
-    "All intervals and high-alert rules are pending_physician_signoff placeholders.",
+    "All intervals and high-alert rules are physician_reviewed_prototype guardrails (not clinically validated).",
     "Naive baseline receives the structured entry (drug text, time), the most favourable form for it.",
     "Unmapped Pyxis items outside formulary.py (canonical_drug None) are skipped during interval checks."
   ],
@@ -325,7 +325,7 @@
     }
   },
   "seed": 42,
-  "sign_off_status": "pending_physician_signoff",
+  "sign_off_status": "physician_reviewed_prototype",
   "strata": {
     "A_true_duplicates": 100,
     "B_clean_new": 60,

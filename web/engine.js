@@ -1,9 +1,9 @@
 /*
- * DowntimeMAR Guard: browser/Node port of the deterministic Python engine
+ * ChartLock: browser/Node port of the deterministic Python engine
  * (src/downtime_guard/formulary.py, shard1_extract.py, shard2_reconcile.py, shard3_actions.py).
  *
- * Research prototype. Every interval, dose bound and ISMP tier below is a placeholder with
- * sign_off_status = "pending_physician_signoff". Not for clinical use.
+ * Research prototype. Every interval, dose bound and ISMP tier below is a physician-reviewed
+ * prototype guardrail with sign_off_status = "physician_reviewed_prototype". Not clinically validated.
  *
  * Zero dependencies. UMD: works as <script src="engine.js"> (window.DowntimeEngine),
  * require("./engine.js") in Node, or a default import of the CommonJS file.
@@ -19,7 +19,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var SIGN_OFF_STATUS = "pending_physician_signoff";
+  var SIGN_OFF_STATUS = "physician_reviewed_prototype";
 
   // ------------------------------------------------------------------ SHA-256 (pure JS)
   function utf8Bytes(str) {
@@ -216,9 +216,9 @@
 
   // [canonical, class, min_interval_minutes, max_single_dose, unit, typical_dose, typical_route, brands, abbreviations, other_aliases]
   var SPEC_ROWS = [
-    ["morphine", "opioid_analgesic", 120, 30, "mg", 4, "IV", ["duramorph"], ["mso4"], ["morphine sulfat", "morphine sulfate"]],
-    ["hydromorphone", "opioid_analgesic", 120, 8, "mg", 1, "IV", ["dilaudid"], [], ["hydromorphone (d", "hydromorph"]],
-    ["fentanyl", "opioid_analgesic", 60, 500, "mcg", 50, "IV", ["sublimaze"], [], ["fentanyl citrate"]],
+    ["morphine", "opioid_analgesic", 120, 20, "mg", 4, "IV", ["duramorph"], ["mso4"], ["morphine sulfat", "morphine sulfate"]],
+    ["hydromorphone", "opioid_analgesic", 120, 4, "mg", 1, "IV", ["dilaudid"], [], ["hydromorphone (d", "hydromorph"]],
+    ["fentanyl", "opioid_analgesic", 60, 200, "mcg", 50, "IV", ["sublimaze"], [], ["fentanyl citrate"]],
     ["oxycodone", "opioid_analgesic", 240, 30, "mg", 5, "PO", ["percocet", "oxycontin", "roxicodone"], [], []],
     ["hydrocodone", "opioid_analgesic", 240, 20, "mg", 5, "PO", ["vicodin", "norco"], [], ["hydrocodone-acetamin"]],
     ["heparin", "anticoagulant", 240, 10000, "units", 5000, "SQ", [], [], ["hepari", "heparin sodium"]],
@@ -231,7 +231,7 @@
       ["potassium chloride", "potassium cl"]],
     ["magnesium_sulfate", "electrolyte_high_alert", 240, 6, "g", 2, "IV", [], ["mgso4"],
       ["magnesium sulfate", "magnesium sulfat", "magnesium sulf"]],
-    ["vancomycin", "antibiotic", 480, 3000, "mg", 1000, "IV", ["vancocin"], ["vanc"], ["vancomyci"]],
+    ["vancomycin", "antibiotic", 480, 2500, "mg", 1000, "IV", ["vancocin"], ["vanc"], ["vancomyci"]],
     ["ondansetron", "antiemetic", 240, 16, "mg", 4, "IV", ["zofran"], [], []],
     ["metoclopramide", "antiemetic", 360, 20, "mg", 10, "IV", ["reglan"], [], []],
     ["acetaminophen", "antipyretic_analgesic", 240, 1000, "mg", 650, "PO", ["tylenol"], ["apap"], []],
@@ -404,7 +404,7 @@
     else if (verdictType === Verdict.REFUSE_AMBIGUOUS) tier = "Escalation Refusal";
     else tier = "Informational Audit";
     var rationale = sc + " severity=" + severity + " P1=" + p1 + " P2=" + p2 + " for " + (canonicalDrug || "unknown drug") +
-      " under " + verdictType + "; " + tier + ". Scales and thresholds are placeholders pending physician sign-off.";
+      " under " + verdictType + "; " + tier + ". Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.";
     return {
       severity: severity, p1_hazard_to_situation: p1, p2_situation_to_harm: p2, risk_score: severity * p1 * p2,
       safety_class: sc, control_tier: tier, rationale: rationale, signoff_status: SIGN_OFF_STATUS

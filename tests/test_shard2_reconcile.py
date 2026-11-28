@@ -70,7 +70,7 @@ def test_iso14971_scoring_and_signoff():
     a = v.iso14971
     assert a.risk_score == a.severity * a.p1_hazard_to_situation * a.p2_situation_to_harm
     assert a.safety_class == "Class C" and a.control_tier == "Inherent Safety Lock"
-    assert a.signoff_status == "pending_physician_signoff" and 1 <= a.severity <= 5
+    assert a.signoff_status == "physician_reviewed_prototype" and 1 <= a.severity <= 5
     clean = F.compute_iso14971("ondansetron", Verdict.CLEAN_NEW, None, 260)
     assert clean.control_tier == "Informational Audit" and clean.safety_class == "Class B"
     assert clean.risk_score < a.risk_score
@@ -78,8 +78,8 @@ def test_iso14971_scoring_and_signoff():
         F.compute_iso14971("morphine", "MAYBE", None, None)
 
 
-def test_every_formulary_rule_is_pending_signoff():
-    assert F.SIGN_OFF_STATUS == "pending_physician_signoff"
+def test_every_formulary_rule_is_physician_reviewed_prototype():
+    assert F.SIGN_OFF_STATUS == "physician_reviewed_prototype"
     assert all(s.sign_off_status == F.SIGN_OFF_STATUS for s in F.SPECS.values())
     assert all(r["sign_off_status"] == F.SIGN_OFF_STATUS for r in F.ISMP_HIGH_ALERT_RULES.values())
     assert F.ISMP_HIGH_ALERT <= set(F.SPECS) and len(F.SPECS) >= 35
@@ -98,6 +98,26 @@ def test_gibberish_is_not_normalized(junk):
 
 def test_dose_bounds():
     assert F.dose_in_bounds("morphine", 4, "mg")[0]
+    assert F.dose_in_bounds("morphine", 20, "mg")[0]
+    assert not F.dose_in_bounds("morphine", 25, "mg")[0]
     assert not F.dose_in_bounds("morphine", 500, "mg")[0]
     assert not F.dose_in_bounds("morphine", -1, "mg")[0]
-    assert F.dose_in_bounds("fentanyl", 100, "mcg")[0] and not F.dose_in_bounds("fentanyl", 5, "g")[0]
+    assert F.dose_in_bounds("hydromorphone", 4, "mg")[0]
+    assert not F.dose_in_bounds("hydromorphone", 6, "mg")[0]
+    assert F.dose_in_bounds("fentanyl", 100, "mcg")[0] and F.dose_in_bounds("fentanyl", 200, "mcg")[0]
+    assert not F.dose_in_bounds("fentanyl", 300, "mcg")[0] and not F.dose_in_bounds("fentanyl", 5, "g")[0]
+    assert F.dose_in_bounds("vancomycin", 2500, "mg")[0]
+    assert not F.dose_in_bounds("vancomycin", 2800, "mg")[0]
+
+
+@pytest.mark.parametrize("note_text", [
+    "morphine 25 mg IV 14:20",
+    "hydromorphone 6 mg IV 14:20",
+    "fentanyl 300 mcg IV 14:20",
+    "vancomycin 2800 mg IV 14:20",
+])
+def test_tightened_physician_reviewed_caps_refuse_out_of_bounds(note_text):
+    ex = extract_dose(note_text, REF)
+    assert "implausible_dose_out_of_bounds" in ex.ambiguity_reasons and ex.confidence <= 0.30
+    v = rec(note_text, [pre("Morphine")])
+    assert v.verdict == Verdict.REFUSE_AMBIGUOUS

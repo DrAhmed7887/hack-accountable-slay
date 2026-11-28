@@ -80,7 +80,7 @@ def test_cli_benchmark_and_export(tmp_path, capsys):
     out = tmp_path / "showcase.json"
     assert cli.main(["export-web-data", "--out", str(out)]) == 0
     doc = json.loads(out.read_text())
-    assert len(doc["stays"]) == 8 and doc["sign_off_status"] == "pending_physician_signoff"
+    assert len(doc["stays"]) == 8 and doc["sign_off_status"] == "physician_reviewed_prototype"
     assert all(s["audit_chain_ok"] for s in doc["stays"])
     assert cli.main(["benchmark", "--seed", "42", "--check"]) == 0
     assert cli.main(["reconcile", "--stay-id", "30225689", "--note", "MSO4 4 mg IV 14:58"]) == 0

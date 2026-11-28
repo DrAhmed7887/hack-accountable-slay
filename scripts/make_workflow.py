@@ -114,14 +114,14 @@ def svg(t: Dict, w: int, h: int, vertical: bool) -> str:
          if vertical else {"head": 40, "sub": 26, "title": 30, "mono": 24, "body": 24, "note": 34})
     st = stages(t)
     o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" '
-         'aria-label="DowntimeMAR Guard workflow: one paper note traced through Shard 1, the optional SERV advisory, Shard 2 and Shard 3">'
+         'aria-label="ChartLock workflow: one paper note traced through Shard 1, the optional SERV advisory, Shard 2 and Shard 3">'
          % (w, h, w, h),
          "<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap');</style>",
          '<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">'
          '<path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker></defs>' % ACCENT,
          '<rect width="%d" height="%d" fill="%s"/>' % (w, h, BG)]
     m = 60 if vertical else 40
-    o.append(text(m, m + f["head"] - 8, "One paper note, traced through the Guard", f["head"], INK, 600))
+    o.append(text(m, m + f["head"] - 8, "ChartLock: one paper note traced through 3 shards", f["head"], INK, 600))
     o.append(text(m, m + f["head"] + f["sub"] + 6, "Real MIMIC-IV-ED Demo stay %s, computed by the engine" % STAY_ID, f["sub"], INK2))
     ny = m + f["head"] + f["sub"] + 34
     nh = f["note"] + 36
@@ -160,7 +160,7 @@ def svg(t: Dict, w: int, h: int, vertical: bool) -> str:
     fy = h - (60 if vertical else 40)
     if vertical:
         o.append(text(m, fy - f["sub"] - 6, "Every step lands in a SHA-256 hash chain.", f["sub"], INK))
-    o.append(text(m, fy + 4, "Research prototype. Rules pending_physician_signoff.", f["sub"], INK2))
+    o.append(text(m, fy + 4, "ChartLock research prototype. Rules: physician_reviewed_prototype (not clinically validated).", f["sub"], INK2))
     o.append("</svg>")
     return "\n".join(o) + "\n"
 

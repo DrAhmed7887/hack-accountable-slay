@@ -1,7 +1,7 @@
 """Thin FastAPI wrapper around the Python engine. Serves web/ at / plus a small JSON API.
 
 Run: PYTHONPATH=src uvicorn api.app:app --port 8000
-Research prototype; all clinical rules are pending_physician_signoff. State is in memory only.
+Research prototype; all clinical rules are physician_reviewed_prototype. State is in memory only.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ OUTAGE_MINUTES = 45
 MAX_BATCH_NOTES = 50
 MAX_NOTE_CHARS = 500
 
-app = FastAPI(title="DowntimeMAR Guard", description="Research prototype; rules pending_physician_signoff.")
+app = FastAPI(title="ChartLock", description="Research prototype; rules are physician_reviewed_prototype.")
 _lock = threading.Lock()
 _state: Dict[str, Any] = {"engine": ReconciliationEngine()}
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "downtime-guard"
 version = "0.1.0"
-description = "DowntimeMAR Guard: reconcile paper MAR entries after an EHR outage without double-dosing. Research prototype, not a medical device."
+description = "ChartLock: reconcile paper MAR entries after an EHR outage without double-dosing. Research prototype, not a medical device."
 requires-python = ">=3.9"
 dependencies = []
 

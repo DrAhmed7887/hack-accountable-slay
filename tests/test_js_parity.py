@@ -69,7 +69,9 @@ SCENARIOS = [
        [note("morphine ?mg IV 14:30"), note("morphine IV 14:30"), note("morphine unclear dose 14:30")]),
     sc("out_of_bounds", [],
        [note("morphine 400 mg IV 14:30"), note("heparin 100000 units SQ 14:30"), note("morphine -4 mg IV 14:30"),
-        note("heparin 5 mg SQ 14:30"), note("fentanyl 2 mg IV 14:30")]),
+        note("heparin 5 mg SQ 14:30"), note("fentanyl 2 mg IV 14:30"),
+        note("morphine 25 mg IV 14:30"), note("hydromorphone 6 mg IV 14:30"),
+        note("fentanyl 300 mcg IV 14:30"), note("vancomycin 2800 mg IV 14:30")]),
     sc("contradictory", [MORPH],
        [note("morphine 4 mg or hydromorphone 1 mg IV 14:30"), note("morphine 4 mg 6 mg IV 14:30"),
         note("morphine 4 mg 60 IV 14:30")]),
@@ -117,6 +119,7 @@ EXTRACT_TEXTS = [
     "hydromorphone 1 mg IV 14:06, unclear", "lorazepam 1 mg IV 12 pm", "lorazepam 1 mg IV 12:30 am", "enoxaparin 40 mg 13:00 PM",
     "acetaminophen 1 g PO 14:30", "ibuprofen 400mg po 14:30", "heparin flush 100 units IV 14:30",
     "Dilaudid 1 mg IV 14:06 cc", "lactulose 30 cc PO 14:30", "albuterol 2.5 mg neb 14:30", "diazepam .5 mg IV 14:30",
+    "morphine 25 mg IV 14:30", "hydromorphone 6 mg IV 14:30", "fentanyl 300 mcg IV 14:30", "vancomycin 2800 mg IV 14:30",
 ]
 NORMALIZE_TEXTS = ["Morphine Sulfat 4mg/1mL 1mL VIAL", "HYDROmorphone (D 1mg/1mL 1mL SYR", "Hepari 25000UNIT/250mL 250mL BAG",
                    "Zofran", "Lovenox", "xyzzy", "", "morphine and heparin", "Magnesium Sulfat 2g", "D50",
@@ -238,3 +241,18 @@ def test_case_volume_and_coverage(js):
 
 def test_naive_batch_parity(js):
     assert same(js["_naive_py_expected"], js["naive_batch"])
+
+
+@pytest.mark.parametrize("text", [
+    "morphine 25 mg IV 14:30",
+    "hydromorphone 6 mg IV 14:30",
+    "fentanyl 300 mcg IV 14:30",
+    "vancomycin 2800 mg IV 14:30",
+])
+def test_tightened_dose_cap_boundary_parity(js, text):
+    idx = EXTRACT_TEXTS.index(text)
+    py_ex = extract_dose(text, REF).to_dict()
+    js_ex = js["extract"][idx]
+    assert "implausible_dose_out_of_bounds" in py_ex["ambiguity_reasons"]
+    assert py_ex["confidence"] <= 0.30
+    assert same(py_ex, js_ex)

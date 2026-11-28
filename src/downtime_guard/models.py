@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Union
 
-SIGNOFF_PENDING = "pending_physician_signoff"
+SIGNOFF_PENDING = "physician_reviewed_prototype"
 
 
 class OutageStatus:
