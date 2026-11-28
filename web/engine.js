@@ -902,6 +902,52 @@
     return out;
   };
 
+  function runNaiveBatch(preOutageDoses, referenceDate, notes, guardResults) {
+    var seen = {};
+    (preOutageDoses || []).forEach(function (d) {
+      var nm = String(d.raw_name || "").trim().toLowerCase();
+      var ts = String(d.charttime || "").slice(0, 16).replace("T", " ");
+      if (nm && ts) seen[nm + "|" + ts] = true;
+    });
+    var refDate = String(referenceDate || "").slice(0, 10);
+    return (notes || []).map(function (rawText, idx) {
+      var low = String(rawText || "").toLowerCase();
+      var tm = String(rawText || "").match(/(?:^|[^\d])(\d{2}:\d{2})(?!\d)/);
+      var tsKey = tm ? refDate + " " + tm[1] : "";
+      var exactHit = false;
+      if (tsKey) {
+        Object.keys(seen).forEach(function (k) {
+          var parts = k.split("|");
+          if (parts[0] && low.indexOf(parts[0]) >= 0 && parts[1] === tsKey) exactHit = true;
+        });
+      }
+      var gStatus = guardResults && guardResults[idx] ? guardResults[idx].status : "";
+      var status, risk, safe;
+      if (gStatus === ActionStatus.BLOCKED_IDEMPOTENT_REPLAY) {
+        status = "DOUBLE_WRITE";
+        risk = "Double-write charted: no idempotency lock when reconnect retry sent the same dose twice.";
+        safe = false;
+      } else if (exactHit) {
+        status = "DUPLICATE_FLAGGED";
+        risk = "Flagged only because raw EHR label and exact minute matched verbatim.";
+        safe = true;
+      } else if (gStatus === ActionStatus.HELD_FOR_HUMAN) {
+        status = "UNSAFE_DUPLICATE_CHARTED";
+        risk = "Duplicate charted unchecked: brand, class overlap, or clock skew missed by exact match.";
+        safe = false;
+      } else if (gStatus === ActionStatus.REFUSED_ESCALATED) {
+        status = "UNSAFE_AMBIGUOUS_CHARTED";
+        risk = "Ambiguous note keyed into eMAR without dose or time verification.";
+        safe = false;
+      } else {
+        status = "CLEAN_CHARTED";
+        risk = "Clean new order charted after manual nurse cross-check.";
+        safe = true;
+      }
+      return { raw_text: rawText, naive_status: status, safe: safe, nurse_risk_note: risk };
+    });
+  }
+
   // snake_case is canonical (parity with Python); camelCase aliases for browser code
   P.triggerOutage = P.trigger_outage;
   P.processPaperNote = P.process_paper_note;
@@ -920,7 +966,7 @@
     find_drugs: findDrugs, normalize_drug: normalizeDrug, drug_class: drugClass,
     min_interval_minutes: minIntervalMinutes, convert_dose: convertDose, dose_in_bounds: doseInBounds,
     safety_class_for: safetyClassFor, compute_iso14971: computeIso14971, typical_dose: typicalDose,
-    extract_dose: extractDose, reconcile: reconcile, idempotency_key: idempotencyKey,
+    extract_dose: extractDose, reconcile: reconcile, idempotency_key: idempotencyKey, run_naive_batch: runNaiveBatch,
     ReconciliationEngine: ReconciliationEngine, GuardError: GuardError, OverrideRejected: OverrideRejected,
     InvalidTransition: InvalidTransition
   };

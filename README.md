@@ -19,14 +19,14 @@ PYTHONPATH=src python3 -m downtime_guard.cli demo
 pytest -q && python3 eval/run_benchmark.py --seed 42 --check
 ```
 
-Browser workspace (the engine is ported to JavaScript and checked against Python case by case):
+Browser workspace (opens on the **ER Workstation (With vs Without)** live comparison; connects to FastAPI when served by `uvicorn`, or falls back to the parity-checked JavaScript port):
 
 ```bash
-python3 -m http.server 8000      # then open http://localhost:8000/web/
+PYTHONPATH=src uvicorn api.app:app --port 8000   # live connected backend + ER workstation at http://localhost:8000/
+python3 -m http.server 8000                      # static fallback at http://localhost:8000/web/
 ```
 
 It also works from GitHub Pages or by opening `web/index.html` directly: the data ships as `web/data/bundle.js`.
-Optional FastAPI wrapper: `pip install fastapi uvicorn httpx` then `PYTHONPATH=src uvicorn api.app:app`.
 
 ## Headline result
 
