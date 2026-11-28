@@ -41,7 +41,9 @@ def trace() -> Dict:
     res = eng.process_paper_note(PaperMARNote("W1", STAY_ID, NOTE, "demo_rn"), pre, REF_DATE)
     ex, rv = res.extracted, res.reconciliation
     assert ex is not None and rv is not None
-    heparin = max((d for d in pre if d.canonical_drug == "heparin"), key=lambda d: d.charttime)
+    heparin = max((d for d in pre if d.canonical_drug == "heparin"), key=lambda d: d.charttime, default=None)
+    if heparin is None:
+        raise RuntimeError(f"Showcase stay {STAY_ID} has no pre-outage heparin dose")
     return {"ex": ex, "rv": rv, "res": res, "heparin_time": heparin.charttime[11:16]}
 
 

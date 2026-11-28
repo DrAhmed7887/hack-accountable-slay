@@ -29,6 +29,7 @@
     stay: STAYS[0],
     step: 1,
     outageActive: false,
+    outageInFlight: false,
     outageWindow: null,
     paperNotes: [],
     batch: null,
@@ -56,7 +57,10 @@
   function hhmm(iso) { return iso ? iso.slice(11, 16) : "none"; }
   function when(s) { return s ? s.replace("T", " ").slice(0, 16) : "none"; }
   function frac(rate, denom) { return String(Math.round(rate * denom)) + "/" + denom; }
-  function denomOf(counts) { return parseInt(String(counts).split("/")[1], 10); }
+  function denomOf(counts) {
+    var parts = String(counts).split("/");
+    return parts.length > 1 ? parseInt(parts[1], 10) : 0;
+  }
   function kv(rows) {
     var dl = el("dl", { class: "kv" });
     rows.forEach(function (r) {
@@ -151,7 +155,7 @@
     renderOutage();
   }
 
-  function locked() { return state.stay.stay_id in state.engine.windows; }
+  function locked() { return Object.prototype.hasOwnProperty.call(state.engine.windows, state.stay.stay_id); }
 
   function renderOutage() {
     var btn = $("outage-btn"), st = clear($("outage-status"));
@@ -193,21 +197,24 @@
   }
 
   function buildSamples(stay) {
-    var pre = stay.pre_outage_doses.filter(function (d) { return d.canonical_drug && d.canonical_drug in E.SPECS; });
+    var allSpecs = Object.keys(E.SPECS);
+    var pre = (stay.pre_outage_doses || []).filter(function (d) { return d.canonical_drug && Object.prototype.hasOwnProperty.call(E.SPECS, d.canonical_drug); });
     var tdown = E.parseTs(stay.outage.t_down), tt = noteTime(stay);
     var inWindow = pre.filter(function (d) {
       var sp = E.SPECS[d.canonical_drug];
       return (tdown - E.parseTs(d.charttime)) / 60 <= sp.min_interval_minutes + E.DEFAULT_CLOCK_SKEW_MINUTES;
     });
-    var focus = (inWindow.length ? inWindow[inWindow.length - 1] : pre[pre.length - 1]).canonical_drug;
-    var present = {};
+    var focus = inWindow.length ? inWindow[inWindow.length - 1].canonical_drug : (pre.length ? pre[pre.length - 1].canonical_drug : (allSpecs[0] || "morphine"));
+    var present = Object.create(null);
     pre.forEach(function (d) { present[d.canonical_drug] = true; });
-    var freeDrugs = ["pantoprazole", "furosemide", "thiamine", "lisinopril", "metoprolol"].filter(function (c) { return !present[c]; });
-    var cleanDrug = freeDrugs[0], replayDrug = freeDrugs[1];
-    var risky = pre.filter(function (d) { return d.drug_class in CLASS_PARTNERS; });
+    var freePool = ["pantoprazole", "furosemide", "thiamine", "lisinopril", "metoprolol"].concat(allSpecs);
+    var freeDrugs = freePool.filter(function (c, i) { return !present[c] && freePool.indexOf(c) === i; });
+    var cleanDrug = freeDrugs[0] || allSpecs[0] || "pantoprazole";
+    var replayDrug = freeDrugs[1] || cleanDrug;
+    var risky = pre.filter(function (d) { return d.drug_class && Object.prototype.hasOwnProperty.call(CLASS_PARTNERS, d.drug_class); });
     var anchorClass = risky.length ? risky[risky.length - 1].drug_class : "opioid_analgesic";
     var anchorDrug = risky.length ? risky[risky.length - 1].canonical_drug : null;
-    var partner = CLASS_PARTNERS[anchorClass].filter(function (c) { return c !== anchorDrug; })[0];
+    var partner = CLASS_PARTNERS[anchorClass].filter(function (c) { return c !== anchorDrug; })[0] || "hydromorphone";
     var clean = noteFor(cleanDrug, tt);
     return [
       { label: "Brand Duplicate", text: noteFor(focus, tt) },
@@ -311,7 +318,7 @@
         var rv = a.reconciliation;
         host.appendChild(el("div", { class: "item" }, [
           el("div", { class: "item-head" }, [el("strong", { text: a.action_id + " held" }), el("span", { class: "tone-" + tone(rv.verdict), text: rv.verdict })]),
-          el("p", { text: a.extracted.raw_text + " · " + rv.interval_minutes + " min after " + (rv.matched_pre_outage ? rv.matched_pre_outage.raw_name : "a prior dose") + " · window " + rv.safety_window_minutes + " min" }),
+          el("p", { text: a.extracted.raw_text + " · " + (rv.interval_minutes === null ? "interval unknown" : rv.interval_minutes + " min") + " after " + (rv.matched_pre_outage ? rv.matched_pre_outage.raw_name : "a prior dose") + " · window " + rv.safety_window_minutes + " min" }),
           el("div", { class: "actions" }, [
             (function () { var b = el("button", { class: "btn danger", type: "button", text: "Reject Duplicate" }); b.addEventListener("click", function () { humanAction(state.engine.reject_duplicate, a.action_id); }); return b; })(),
             (function () { var b = el("button", { class: "btn", type: "button", text: "Approve Override" }); b.addEventListener("click", function () { humanAction(state.engine.approve_override, a.action_id); }); return b; })()
@@ -387,7 +394,11 @@
     var eng = new E.ReconciliationEngine(function () { n += 1; return "2026-01-01T09:" + ("0" + n).slice(-2) + ":00"; });
     var out = stay.outage;
     eng.trigger_outage(stay.stay_id, out.t_down, out.t_up);
-    var morph = stay.pre_outage_doses.filter(function (d) { return d.canonical_drug === "morphine"; }).pop();
+    var morph = (stay.pre_outage_doses || []).filter(function (d) { return d.canonical_drug === "morphine"; }).pop();
+    if (!morph) {
+      $("run-summary").textContent = "Cannot replay: recorded stay has no pre-outage morphine dose.";
+      return;
+    }
     var t = E.fmtTs(E.parseTs(morph.charttime) + 25 * 60).slice(11, 16);
     var hydro = "Dilaudid 1 mg IV " + t, lines = [];
     function submit(text, id) {
@@ -663,9 +674,12 @@
   function renderErAll() { renderErStay(); renderErPaper(); renderErStepState(); renderErComparison(); }
 
   function erTriggerOutage(cb) {
+    if (er.outageInFlight) return;
     var s = er.stay;
     if (er.mode === "api") {
+      er.outageInFlight = true;
       apiPost("/api/outage", { stay_id: s.stay_id, outage_minutes: 45, reset_first: true }).then(function (d) {
+        er.outageInFlight = false;
         er.outageActive = true;
         er.outageWindow = d.window;
         er.auditLog = d.audit_log;
@@ -674,7 +688,7 @@
         er.batch = null;
         renderErAll();
         if (cb) cb();
-      }).catch(function () { er.mode = "js"; erTriggerOutage(cb); });
+      }).catch(function () { er.outageInFlight = false; er.mode = "js"; erTriggerOutage(cb); });
       return;
     }
     er.engine = new E.ReconciliationEngine();
@@ -796,7 +810,7 @@
     } else if (step === 2) {
       erTriggerOutage();
     } else if (step === 3) {
-      if (!er.outageActive) erTriggerOutage(function () { er.step = 3; renderErStepState(); });
+      if (!er.outageActive && !er.outageInFlight) erTriggerOutage(function () { er.step = 3; renderErStepState(); });
       else renderErStepState();
     } else if (step === 4) {
       erRunReconnect(4);
@@ -872,7 +886,7 @@
 
     $("stay-select").addEventListener("change", function () {
       state.stay = STAYS.filter(function (s) { return s.stay_id === $("stay-select").value; })[0];
-      state.last = null; $("run-summary").textContent = ""; showError("");
+      state.last = null; $("run-summary").textContent = ""; $("run-hint").textContent = ""; showError("");
       renderStay(); renderSamples(); renderAll();
     });
     $("sample-select").addEventListener("change", applySample);

@@ -4,7 +4,7 @@ from downtime_guard import formulary as F
 from downtime_guard.models import Verdict
 from downtime_guard.shard1_extract import extract_dose
 from downtime_guard.shard2_reconcile import reconcile
-from helpers import STAY, pre, window
+from helpers import pre, window
 
 REF = "2150-03-11"
 

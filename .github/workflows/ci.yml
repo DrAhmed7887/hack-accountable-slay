@@ -18,7 +18,7 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install pytest fastapi httpx
       - name: Unit, parity (Node) and API tests
-        run: pytest -q
+        run: PYTHONPATH=src pytest -q
       - name: Benchmark invariants
         run: python3 eval/run_benchmark.py --seed 42 --check
       - name: Export web data

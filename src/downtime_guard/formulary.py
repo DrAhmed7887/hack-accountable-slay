@@ -5,6 +5,7 @@ and carries SIGN_OFF_STATUS = "pending_physician_signoff". Not for clinical use.
 """
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
@@ -231,9 +232,9 @@ def convert_dose(value: float, unit: str, target_unit: str) -> Optional[float]:
 
 
 def dose_in_bounds(canonical: str, value: float, unit: str) -> Tuple[bool, str]:
-    """(ok, reason). Rejects non-positive doses, incompatible units and doses over the max single dose."""
+    """(ok, reason). Rejects non-finite/non-positive doses, incompatible units and doses over the max single dose."""
     spec = SPECS[canonical]
-    if value <= 0:
+    if not math.isfinite(value) or value <= 0:
         return False, "non_positive_dose"
     conv = convert_dose(value, unit, spec.dose_unit)
     if conv is None:

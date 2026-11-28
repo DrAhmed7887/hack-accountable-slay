@@ -40,6 +40,7 @@ process.stdin.on("end", () => {
     keys: c.keys.map((k) => E.idempotency_key(k[0], k[1], k[2], k[3], k[4])),
     iso: c.iso.map((k) => E.compute_iso14971(k[0], k[1], k[2], k[3])),
     scenarios: c.scenarios.map(scenario),
+    naive_batch: c.naive_batch ? E.run_naive_batch(c.naive_batch.pre, c.naive_batch.ref, c.naive_batch.notes, c.naive_batch.guard_results) : [],
   };
   process.stdout.write(JSON.stringify(out));
 });

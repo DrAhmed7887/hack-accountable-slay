@@ -100,3 +100,5 @@ def test_reconcile_batch_with_vs_without_guard(client):
     assert d["summary"]["naive_ambiguous_auto_charted"] == 1
     assert d["summary"]["naive_double_writes"] == 1
     assert client.post("/api/reconcile-batch", json={"stay_id": STAY, "notes": []}).status_code == 422
+    assert client.post("/api/reconcile-batch", json={"stay_id": STAY, "notes": ["x"] * 51}).status_code == 422
+    assert client.post("/api/reconcile-batch", json={"stay_id": STAY, "notes": ["x" * 501]}).status_code == 422
