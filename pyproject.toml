@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "downtime-guard"
+version = "0.1.0"
+description = "DowntimeMAR Guard: reconcile paper MAR entries after an EHR outage without double-dosing. Research prototype, not a medical device."
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "fastapi", "httpx"]
+
+[project.scripts]
+downtime-guard = "downtime_guard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

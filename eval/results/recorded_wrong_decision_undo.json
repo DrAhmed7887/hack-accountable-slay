@@ -1,0 +1,153 @@
+{
+  "audit_chain": {
+    "verify_audit_chain": [
+      true,
+      6
+    ]
+  },
+  "audit_log": [
+    {
+      "action_type": "OUTAGE_TRIGGERED",
+      "actor": "guard_engine",
+      "entry_hash": "3c23f0309f6c2e72fd9bc733a45bddc9d8a39dc98d680af7a968e24dc86a5823",
+      "idempotency_key": "",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "auto re-entry locked; t_down=2149-09-20T14:58:00 t_up=2149-09-20T17:58:00",
+      "seq": 1,
+      "stay_id": "30225689",
+      "timestamp_iso": "2026-01-01T09:01:00",
+      "verdict": ""
+    },
+    {
+      "action_type": "HOLD",
+      "actor": "guard_engine",
+      "entry_hash": "1767aba035c9e219847cb7811b47a0489292cdbfc95d5227c44c113f9e5f6a5c",
+      "idempotency_key": "89ccdb5d9860398ca1448cf69bfb501b3c944d63820884a0775f0d03f71e0be0",
+      "prev_hash": "3c23f0309f6c2e72fd9bc733a45bddc9d8a39dc98d680af7a968e24dc86a5823",
+      "reason": "paper_time_before_outage_start; same_high_risk_class_inside_safety_window:opioid_analgesic",
+      "seq": 2,
+      "stay_id": "30225689",
+      "timestamp_iso": "2026-01-01T09:02:00",
+      "verdict": "DUPLICATE_HARD_HOLD"
+    },
+    {
+      "action_type": "OVERRIDE_APPROVED",
+      "actor": "rn_a",
+      "entry_hash": "5be546f59d314ed43f9e0277c1246509da8f209e35f87fa15fab26deeea5e505",
+      "idempotency_key": "89ccdb5d9860398ca1448cf69bfb501b3c944d63820884a0775f0d03f71e0be0",
+      "prev_hash": "1767aba035c9e219847cb7811b47a0489292cdbfc95d5227c44c113f9e5f6a5c",
+      "reason": "pt reports 9/10 pain, approving",
+      "seq": 3,
+      "stay_id": "30225689",
+      "timestamp_iso": "2026-01-01T09:03:00",
+      "verdict": "DUPLICATE_HARD_HOLD"
+    },
+    {
+      "action_type": "AUTO_SYNC",
+      "actor": "guard_engine",
+      "entry_hash": "0cf0a80b4b0961c3b640d72274884a9b9410835185c1fcf612aa98680193a328",
+      "idempotency_key": "f08e66558ed1ed8d369660f9df9be687f67d86a96ff21bacfcd0783e016fe8e4",
+      "prev_hash": "5be546f59d314ed43f9e0277c1246509da8f209e35f87fa15fab26deeea5e505",
+      "reason": "paper_time_before_outage_start; no_conflicting_dose_inside_safety_window",
+      "seq": 4,
+      "stay_id": "30225689",
+      "timestamp_iso": "2026-01-01T09:04:00",
+      "verdict": "CLEAN_NEW"
+    },
+    {
+      "action_type": "UNDO",
+      "actor": "pharmacist_b",
+      "entry_hash": "6805a801845707bc5dc0d4312487f7f3be199084c9c88f95ea7276b314bce26d",
+      "idempotency_key": "89ccdb5d9860398ca1448cf69bfb501b3c944d63820884a0775f0d03f71e0be0",
+      "prev_hash": "0cf0a80b4b0961c3b640d72274884a9b9410835185c1fcf612aa98680193a328",
+      "reason": "second check: morphine given 25 min earlier, override was premature",
+      "seq": 5,
+      "stay_id": "30225689",
+      "timestamp_iso": "2026-01-01T09:05:00",
+      "verdict": "DUPLICATE_HARD_HOLD"
+    },
+    {
+      "action_type": "HOLD",
+      "actor": "guard_engine",
+      "entry_hash": "8346d7017313b183a5ef9547bb1e77a2db9e3dccf0d281b447548a525099e809",
+      "idempotency_key": "89ccdb5d9860398ca1448cf69bfb501b3c944d63820884a0775f0d03f71e0be0",
+      "prev_hash": "6805a801845707bc5dc0d4312487f7f3be199084c9c88f95ea7276b314bce26d",
+      "reason": "paper_time_before_outage_start; same_high_risk_class_inside_safety_window:opioid_analgesic",
+      "seq": 6,
+      "stay_id": "30225689",
+      "timestamp_iso": "2026-01-01T09:07:00",
+      "verdict": "DUPLICATE_HARD_HOLD"
+    }
+  ],
+  "committed_mar_after_undo": [
+    "ondansetron"
+  ],
+  "data_note": "Real MIMIC-IV-ED Demo stay (shifted dates); paper note is synthetic.",
+  "pre_outage_dose": {
+    "charttime": "2149-09-20 13:41:00",
+    "raw_name": "Morphine Sulfat 4mg/1mL 1mL VIAL"
+  },
+  "scenario": "premature override of a held opioid duplicate, caught on second review and undone",
+  "sign_off_status": "pending_physician_signoff",
+  "stay_id": "30225689",
+  "steps": [
+    {
+      "action_id": "ACT-00001",
+      "audit_seq": 2,
+      "note": "hydromorphone note 25 min after a charted morphine dose: class overlap hold",
+      "status": "HELD_FOR_HUMAN",
+      "step": "1_paper_note_held",
+      "undoable": false
+    },
+    {
+      "action_id": "ACT-00001",
+      "audit_seq": 3,
+      "note": "override approved before checking the pre-outage morphine dose",
+      "status": "OVERRIDDEN_APPROVED",
+      "step": "2_premature_override_WRONG_DECISION",
+      "undoable": true
+    },
+    {
+      "action_id": "ACT-00002",
+      "audit_seq": 4,
+      "note": "correct auto-sync, must survive the undo",
+      "status": "AUTO_SYNCED",
+      "step": "3_unrelated_clean_note_synced",
+      "undoable": true
+    },
+    {
+      "action_id": "ACT-00001",
+      "audit_seq": 5,
+      "note": "rolled back; audit entry and UndoRecord appended",
+      "status": "UNDONE_ROLLED_BACK",
+      "step": "4_second_reviewer_undoes_override",
+      "undoable": false
+    },
+    {
+      "action_id": "ACT-00003",
+      "audit_seq": 6,
+      "note": "idempotency slot freed but the guard still holds the duplicate",
+      "status": "HELD_FOR_HUMAN",
+      "step": "5_retry_after_undo_held_again",
+      "undoable": false
+    }
+  ],
+  "tamper_detection": {
+    "edited_seq": 3,
+    "verify_audit_chain_after_tamper": [
+      false,
+      3
+    ]
+  },
+  "undo_records": [
+    {
+      "actor": "pharmacist_b",
+      "reason": "second check: morphine given 25 min earlier, override was premature",
+      "restored_status": "NOT_COMMITTED_TO_MAR",
+      "target_seq": 3,
+      "timestamp_iso": "2026-01-01T09:06:00",
+      "undo_id": "UNDO-0001",
+      "undone_action_type": "OVERRIDDEN_APPROVED"
+    }
+  ]
+}
