@@ -1,13 +1,13 @@
-# Claims and evidence
+# Claims and evidence (ChartLock)
 
-Every number below is read from a committed file. Rules and tiers are `pending_physician_signoff`; nothing here claims clinical validation.
+Every number below is read from a committed file. Formulary rules and tiers are physician-reviewed prototype guardrails (`physician_reviewed_prototype`); nothing here claims clinical validation.
 Reproduce: `python3 eval/run_benchmark.py --seed 42 --check`. B = `eval/results/benchmark_v1.json`, R = `eval/results/recorded_wrong_decision_undo.json`.
 
 | Claim | File | Key or test |
 |---|---|---|
 | 257 cases on 165 real stays, seed 42 | B | `n_cases`, `n_real_stays_used`, `seed` |
 | Strata sizes 100 / 60 / 49 / 48 | B | `strata.A_true_duplicates`, `B_clean_new`, `C_ambiguous`, `D_replay_and_adversarial` |
-| Duplicate catch 100/100 (Guard) vs 15/100 (naive) | B | `guard.duplicate_catch_counts`, `naive_exact_reentry_baseline.duplicate_catch_counts` |
+| Duplicate catch 100/100 (ChartLock) vs 15/100 (naive) | B | `guard.duplicate_catch_counts`, `naive_exact_reentry_baseline.duplicate_catch_counts` |
 | High-alert catch 50/50 vs 10% | B | `guard.high_alert_catch_counts`, `naive_exact_reentry_baseline.high_alert_catch_rate` |
 | 0/60 false blocks on clean new orders | B | `guard.false_block_counts` |
 | 49/49 honest refusal vs 0% | B | `guard.honest_refusal_counts`, `naive_exact_reentry_baseline.honest_refusal_rate_ambiguous` |
@@ -15,9 +15,9 @@ Reproduce: `python3 eval/run_benchmark.py --seed 42 --check`. B = `eval/results/
 | 0 unsafe auto-syncs on adversarial notes (naive: 32) | B | `guard.adversarial_unsafe_autosync`, `naive_exact_reentry_baseline.adversarial_unsafe_autosync` |
 | Replay blocked 16/16; naive double-writes 16 | B | `guard.replay_block_rate`, `guard.replay_first_send_synced`, `naive_exact_reentry_baseline.replay_double_writes` |
 | 0 silent drops; all audit chains valid | B | `guard.silent_drops`, `guard.audit_chains_all_valid` |
-| Guard minus naive duplicate recall = 0.85 | B | `guard_minus_naive_duplicate_recall` |
+| ChartLock minus naive duplicate recall = 0.85 | B | `guard_minus_naive_duplicate_recall` |
 | Limitations stated | B | `limitations` |
-| Rules pending sign-off | B, R; `src/downtime_guard/formulary.py` | `sign_off_status`; `SIGN_OFF_STATUS`; test `test_every_formulary_rule_is_pending_signoff` |
+| Physician-reviewed prototype rules | B, R; `src/downtime_guard/formulary.py` | `sign_off_status`; `SIGN_OFF_STATUS`; test `test_every_formulary_rule_is_physician_reviewed_prototype` |
 | Wrong override caught and undone on a real stay | R | `steps`, `undo_records`, `committed_mar_after_undo` |
 | Audit chain valid (6 entries); edit at seq 3 detected | R | `audit_chain.verify_audit_chain`, `tamper_detection` |
 | Override needs clinician ID and 5+ character reason | `shard3_actions.py` | `MIN_REASON_CHARS`; test `test_override_requires_clinician_and_reason` |

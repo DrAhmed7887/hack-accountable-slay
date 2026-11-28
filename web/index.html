@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DowntimeMAR Guard</title>
-  <meta name="description" content="Research prototype: reconcile paper MAR entries after an EHR outage without silent duplicates.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4ed8'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='white'>DM</text></svg>">
+  <title>ChartLock</title>
+  <meta name="description" content="ChartLock research prototype: reconcile paper MAR entries after an EHR outage without silent duplicates.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4ed8'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='white'>CL</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
@@ -14,8 +14,8 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="wordmark">DowntimeMAR Guard</span>
-      <p class="notice">Research prototype · MIMIC-IV-ED Demo v2.2 (ODbL-1.0) · Rules pending physician sign-off</p>
+      <span class="wordmark">ChartLock</span>
+      <p class="notice">Research prototype · MIMIC-IV-ED Demo v2.2 (ODbL-1.0) · Physician-reviewed prototype rules (physician_reviewed_prototype)</p>
       <div class="tabs" role="tablist" aria-label="Views">
         <button class="tab" role="tab" id="tab-btn-er" aria-controls="panel-er" aria-selected="true">ER Workstation (With vs Without)</button>
         <button class="tab" role="tab" id="tab-btn-sandbox" aria-controls="panel-sandbox" aria-selected="false" tabindex="-1">Outage Sandbox</button>
@@ -34,7 +34,7 @@
         <h1>Paper MAR re-entry after an EHR outage</h1>
         <p><strong>Buyer:</strong> hospital patient-safety and clinical IT leads who own downtime procedures.
           <strong>Stake:</strong> when the EHR returns, paper entries are keyed in by hand. A repeated high-alert dose or a guessed illegible note can reach a patient.
-          The Guard holds likely duplicates, refuses ambiguous notes, and puts a named human, a reason and an undo behind every override.</p>
+          ChartLock holds likely duplicates, refuses ambiguous notes, and puts a named human, a reason and an undo behind every override.</p>
       </div>
       <dl class="strip" id="strip" aria-label="Head-to-head benchmark, seed 42"></dl>
     </section>
@@ -62,7 +62,7 @@
             <button class="btn step-btn active" id="er-step-1" type="button">1. Normal ER Shift</button>
             <button class="btn step-btn" id="er-step-2" type="button">2. Connection Drops</button>
             <button class="btn step-btn" id="er-step-3" type="button">3. Nurse Paper Charting</button>
-            <button class="btn step-btn" id="er-step-4" type="button">4. Reconnect: Without vs With Guard</button>
+            <button class="btn step-btn" id="er-step-4" type="button">4. Reconnect: Without vs With ChartLock</button>
             <button class="btn step-btn" id="er-step-5" type="button">5. Nurse Action &amp; Undo</button>
           </div>
           <div class="actions tight">
@@ -101,16 +101,16 @@
             <button class="btn" id="er-add-note-btn" type="button">Add Paper Note</button>
           </div>
           <div class="actions">
-            <button class="btn primary" id="er-reconcile-btn" type="button">Reconnect: Compare Without vs With Guard</button>
+            <button class="btn primary" id="er-reconcile-btn" type="button">Reconnect: Compare Without vs With ChartLock</button>
             <span class="hint" id="er-batch-status" role="status"></span>
           </div>
         </section>
       </div>
 
-      <section class="er-compare" id="er-compare-grid" aria-label="Without Guard versus With DowntimeMAR Guard">
+      <section class="er-compare" id="er-compare-grid" aria-label="Without ChartLock versus With ChartLock">
         <section class="card er-col-without" aria-labelledby="h-without">
           <div class="card-head">
-            <h2 id="h-without">Standard EHR re-entry (Without Guard)</h2>
+            <h2 id="h-without">Standard EHR re-entry (Without ChartLock)</h2>
             <span class="tone-dup" id="er-without-badge">Awaiting reconnect</span>
           </div>
           <p class="meta" id="er-without-reaction">When the link drops and returns, nurses re-key paper notes manually under ED load. Exact string checks miss brand names, class overlaps, and ambiguous handwriting.</p>
@@ -119,10 +119,10 @@
 
         <section class="card er-col-with" aria-labelledby="h-with">
           <div class="card-head">
-            <h2 id="h-with">Connected eMAR (With DowntimeMAR Guard)</h2>
+            <h2 id="h-with">Connected eMAR (With ChartLock)</h2>
             <span class="tone-clean" id="er-with-badge">Awaiting reconnect</span>
           </div>
-          <p class="meta" id="er-with-reaction">The 3-shard Guard syncs clean orders, puts a hard stop on high-alert duplicates, refuses ambiguous notes, and requires a named clinician, reason, and undo trail.</p>
+          <p class="meta" id="er-with-reaction">The 3-shard ChartLock engine syncs clean orders, puts a hard stop on high-alert duplicates, refuses ambiguous notes, and requires a named clinician, reason, and undo trail.</p>
           <div class="human-fields">
             <div><label class="field" for="er-clin-id">Clinician ID</label><input id="er-clin-id" type="text" autocomplete="off" placeholder="e.g. rn_charge_1"></div>
             <div><label class="field" for="er-reason">Override / reject / undo reason (5+ chars)</label><input id="er-reason" type="text" autocomplete="off" placeholder="Required clinical reason"></div>
@@ -161,7 +161,7 @@
               <tbody id="pyxis-body"></tbody>
             </table>
           </div>
-          <p class="meta" id="pyxis-note">Pyxis dispenses stand in for pre-outage administrations. Intervals and ISMP tiers: pending_physician_signoff.</p>
+          <p class="meta" id="pyxis-note">Pyxis dispenses stand in for pre-outage administrations. Intervals and ISMP tiers: physician_reviewed_prototype.</p>
         </section>
 
         <section class="card" aria-labelledby="h-outage">
@@ -225,7 +225,7 @@
     <!-- Benchmark & Evidence -->
     <section id="panel-evidence" role="tabpanel" aria-labelledby="tab-btn-evidence" hidden>
       <section class="card" aria-labelledby="h-bench">
-        <h2 id="h-bench">DowntimeMAR Guard vs Naive Exact Re-entry</h2>
+        <h2 id="h-bench">ChartLock vs Naive Exact Re-entry</h2>
         <p class="meta" id="bench-meta"></p>
         <div class="scroll"><table class="data" id="bench-table"></table></div>
       </section>
@@ -269,7 +269,7 @@
   </main>
 
   <footer class="foot">
-    <p>Research prototype. Synthetic paper notes on real MIMIC-IV-ED Demo v2.2 (ODbL-1.0) timelines. All intervals, dose bounds and ISMP tiers are pending_physician_signoff. Not validated for clinical use.</p>
+    <p>Research prototype. Not a medical device. Synthetic paper notes on real MIMIC-IV-ED Demo v2.2 (ODbL-1.0) timelines. Formulary rules are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.</p>
   </footer>
 
   <script src="data/bundle.js"></script>

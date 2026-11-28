@@ -31,9 +31,9 @@ window.DOWNTIME_BUNDLE = {
    "REFUSE_AMBIGUOUS": 73
   },
   "limitations": [
-   "Paper notes are synthetic and generated from the same formulary the Guard uses: this tests engineering consistency and regression safety, not clinical validity.",
+   "Paper notes are synthetic and generated from the same formulary ChartLock uses: this tests engineering consistency and regression safety, not clinical validity.",
    "Pyxis dispense records stand in for pre-outage administrations; MIMIC-IV-ED Demo has no outage.",
-   "All intervals and high-alert rules are pending_physician_signoff placeholders.",
+   "All intervals and high-alert rules are physician_reviewed_prototype guardrails (not clinically validated).",
    "Naive baseline receives the structured entry (drug text, time), the most favourable form for it.",
    "Unmapped Pyxis items outside formulary.py (canonical_drug None) are skipped during interval checks."
   ],
@@ -327,7 +327,7 @@ window.DOWNTIME_BUNDLE = {
    }
   },
   "seed": 42,
-  "sign_off_status": "pending_physician_signoff",
+  "sign_off_status": "physician_reviewed_prototype",
   "strata": {
    "A_true_duplicates": 100,
    "B_clean_new": 60,
@@ -338,7 +338,7 @@ window.DOWNTIME_BUNDLE = {
  "showcase": {
   "dataset": "MIMIC-IV-ED Demo v2.2 (ODbL-1.0)",
   "research_prototype": true,
-  "sign_off_status": "pending_physician_signoff",
+  "sign_off_status": "physician_reviewed_prototype",
   "stays": [
    {
     "acuity": "3",
@@ -452,11 +452,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Inherent Safety Lock",
         "p1_hazard_to_situation": 4,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=5 P1=4 P2=4 for morphine under DUPLICATE_HARD_HOLD; Inherent Safety Lock. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=5 P1=4 P2=4 for morphine under DUPLICATE_HARD_HOLD; Inherent Safety Lock. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 80,
         "safety_class": "Class C",
         "severity": 5,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "morphine",
@@ -507,11 +507,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=5 P1=2 P2=4 for morphine under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=5 P1=2 P2=4 for morphine under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 40,
         "safety_class": "Class C",
         "severity": 5,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -552,11 +552,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -674,11 +674,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Protective Hard Hold",
         "p1_hazard_to_situation": 5,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=5 P2=3 for hydrocodone under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=5 P2=3 for hydrocodone under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 45,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "hydromorphone",
@@ -729,11 +729,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=2 P2=3 for hydrocodone under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=2 P2=3 for hydrocodone under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 18,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -774,11 +774,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -886,11 +886,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Protective Hard Hold",
         "p1_hazard_to_situation": 5,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=5 P2=3 for calcium_gluconate under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=5 P2=3 for calcium_gluconate under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 45,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "calcium_gluconate",
@@ -941,11 +941,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=2 P2=3 for calcium_gluconate under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=2 P2=3 for calcium_gluconate under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 18,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -986,11 +986,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1088,11 +1088,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Inherent Safety Lock",
         "p1_hazard_to_situation": 5,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=5 P1=5 P2=4 for hydromorphone under DUPLICATE_HARD_HOLD; Inherent Safety Lock. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=5 P1=5 P2=4 for hydromorphone under DUPLICATE_HARD_HOLD; Inherent Safety Lock. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 100,
         "safety_class": "Class C",
         "severity": 5,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "hydromorphone",
@@ -1143,11 +1143,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=5 P1=2 P2=4 for hydromorphone under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=5 P1=2 P2=4 for hydromorphone under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 40,
         "safety_class": "Class C",
         "severity": 5,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1188,11 +1188,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1320,11 +1320,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=3 P1=1 P2=4 for vancomycin under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=3 P1=1 P2=4 for vancomycin under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 12,
         "safety_class": "Class C",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1366,11 +1366,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=3 P1=2 P2=4 for vancomycin under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=3 P1=2 P2=4 for vancomycin under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 24,
         "safety_class": "Class C",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1411,11 +1411,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1513,11 +1513,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for labetalol under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for labetalol under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1559,11 +1559,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=2 P2=3 for labetalol under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=2 P2=3 for labetalol under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 18,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1604,11 +1604,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Protective Hard Hold",
         "p1_hazard_to_situation": 4,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=4 P2=3 for ondansetron under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=4 P2=3 for ondansetron under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 36,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "ondansetron",
@@ -1715,11 +1715,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Inherent Safety Lock",
         "p1_hazard_to_situation": 4,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=5 P1=4 P2=4 for fentanyl under DUPLICATE_HARD_HOLD; Inherent Safety Lock. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=5 P1=4 P2=4 for fentanyl under DUPLICATE_HARD_HOLD; Inherent Safety Lock. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 80,
         "safety_class": "Class C",
         "severity": 5,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "fentanyl",
@@ -1771,11 +1771,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 4,
-        "rationale": "Class C severity=5 P1=2 P2=4 for fentanyl under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class C severity=5 P1=2 P2=4 for fentanyl under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 40,
         "safety_class": "Class C",
         "severity": 5,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1816,11 +1816,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -1968,11 +1968,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Protective Hard Hold",
         "p1_hazard_to_situation": 4,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=4 P2=3 for diazepam under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=4 P2=3 for diazepam under DUPLICATE_HARD_HOLD; Protective Hard Hold. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 36,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": {
         "canonical_drug": "diazepam",
@@ -2023,11 +2023,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Escalation Refusal",
         "p1_hazard_to_situation": 2,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=2 P2=3 for diazepam under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=2 P2=3 for diazepam under REFUSE_AMBIGUOUS; Escalation Refusal. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 18,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -2068,11 +2068,11 @@ window.DOWNTIME_BUNDLE = {
         "control_tier": "Informational Audit",
         "p1_hazard_to_situation": 1,
         "p2_situation_to_harm": 3,
-        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are placeholders pending physician sign-off.",
+        "rationale": "Class B severity=3 P1=1 P2=3 for ondansetron under CLEAN_NEW; Informational Audit. Scales and thresholds are physician-reviewed prototype guardrails (physician_reviewed_prototype), not clinically validated.",
         "risk_score": 9,
         "safety_class": "Class B",
         "severity": 3,
-        "signoff_status": "pending_physician_signoff"
+        "signoff_status": "physician_reviewed_prototype"
        },
        "matched_pre_outage": null,
        "reasons": [
@@ -2180,7 +2180,7 @@ window.DOWNTIME_BUNDLE = {
    "raw_name": "Morphine Sulfat 4mg/1mL 1mL VIAL"
   },
   "scenario": "premature override of a held opioid duplicate, caught on second review and undone",
-  "sign_off_status": "pending_physician_signoff",
+  "sign_off_status": "physician_reviewed_prototype",
   "stay_id": "30225689",
   "steps": [
    {

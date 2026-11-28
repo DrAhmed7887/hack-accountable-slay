@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Offline deterministic benchmark: DowntimeMAR Guard vs a naive exact re-entry baseline.
+"""Offline deterministic benchmark: ChartLock vs a naive exact re-entry baseline.
 
 Real MIMIC-IV-ED Demo v2.2 stays supply the pre-outage doses. The paper-MAR notes are SYNTHETIC and are
-generated from the same formulary the Guard uses, so this measures engineering consistency and regression
-safety, not clinical validity. All clinical rules are pending_physician_signoff.
+generated from the same formulary ChartLock uses, so this measures engineering consistency and regression
+safety, not clinical validity. All clinical rules are physician_reviewed_prototype.
 
     python3 eval/run_benchmark.py --seed 42          # run and write eval/results/*.json
     python3 eval/run_benchmark.py --seed 42 --check  # run, assert invariants, compare with stored result
@@ -452,10 +452,10 @@ def run(seed: int = 42, data_dir: Optional[Path] = None) -> Dict[str, Any]:
         "guard_verdict_counts": dict(sorted(verdicts.items())),
         "per_subtype": per_subtype,
         "limitations": [
-            "Paper notes are synthetic and generated from the same formulary the Guard uses: this tests "
+            "Paper notes are synthetic and generated from the same formulary ChartLock uses: this tests "
             "engineering consistency and regression safety, not clinical validity.",
             "Pyxis dispense records stand in for pre-outage administrations; MIMIC-IV-ED Demo has no outage.",
-            "All intervals and high-alert rules are pending_physician_signoff placeholders.",
+            "All intervals and high-alert rules are physician_reviewed_prototype guardrails (not clinically validated).",
             "Naive baseline receives the structured entry (drug text, time), the most favourable form for it.",
             "Unmapped Pyxis items outside formulary.py (canonical_drug None) are skipped during interval checks.",
         ],

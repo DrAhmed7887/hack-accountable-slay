@@ -1,5 +1,5 @@
-/* DowntimeMAR Guard workspace. Runs the browser port of the Python engine; no backend, no keys.
- * Research prototype. All clinical rules are pending_physician_signoff. */
+/* ChartLock workspace. Runs the browser port of the Python engine; no backend, no keys.
+ * Research prototype. All clinical rules are physician_reviewed_prototype. */
 (function () {
   "use strict";
 
@@ -107,7 +107,7 @@
       ["", "", "Adversarial unsafe auto-syncs", String(g.adversarial_unsafe_autosync), String(n.adversarial_unsafe_autosync)]
     ];
     var t = clear($("bench-table"));
-    t.appendChild(el("thead", {}, [el("tr", {}, ["Stratum", "Cases", "Metric", "DowntimeMAR Guard", "Naive Exact Re-entry"].map(function (h) { return el("th", { scope: "col", text: h }); }))]));
+    t.appendChild(el("thead", {}, [el("tr", {}, ["Stratum", "Cases", "Metric", "ChartLock", "Naive Exact Re-entry"].map(function (h) { return el("th", { scope: "col", text: h }); }))]));
     var tb = el("tbody");
     rows.forEach(function (r) {
       tb.appendChild(el("tr", {}, [el("td", { text: r[0] }), el("td", { text: String(r[1]) }), el("td", { text: r[2] }),
@@ -444,7 +444,7 @@
     1: "Step 1 of 5: Normal ER shift. Pre-outage Pyxis administrations are live in the bedside eMAR.",
     2: "Step 2 of 5: Hospital network drops. Auto-charting locks so nurses chart on paper until reconnect.",
     3: "Step 3 of 5: Nurse charts 4 paper entries (duplicate, clean order, ambiguous note, double-click retry). Edit or add any custom text.",
-    4: "Step 4 of 5: Connection returns. Compare Standard EHR re-entry (left) against Connected DowntimeMAR Guard (right).",
+    4: "Step 4 of 5: Connection returns. Compare Standard EHR re-entry (left) against Connected ChartLock (right).",
     5: "Step 5 of 5: Nurse resolves held duplicates with Cancel or Override (requires ID + 5-char reason), or clicks Undo."
   };
 

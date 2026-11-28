@@ -1,7 +1,7 @@
 """ED formulary: normalization, classes, ISMP high-alert set, intervals, dose bounds, ISO 14971 scoring.
 
-Every interval, dose bound and high-alert rule below is a PLACEHOLDER for engineering
-and carries SIGN_OFF_STATUS = "pending_physician_signoff". Not for clinical use.
+Every interval, dose bound and high-alert rule below is a physician-reviewed prototype guardrail
+and carries SIGN_OFF_STATUS = "physician_reviewed_prototype". Not clinically validated.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .models import ISO14971Assessment, Verdict
 
-SIGN_OFF_STATUS = "pending_physician_signoff"
+SIGN_OFF_STATUS = "physician_reviewed_prototype"
 
 DRUG_CLASSES = (
     "opioid_analgesic", "anticoagulant", "insulin", "electrolyte_high_alert", "antiemetic",
@@ -61,9 +61,9 @@ def _d(canonical, cls, interval, maxd, unit, typ, route, brands=(), abbr=(), oth
 
 
 _SPECS: List[DoseSpec] = [
-    _d("morphine", "opioid_analgesic", 120, 30, "mg", 4, "IV", ["duramorph"], ["mso4"], ["morphine sulfat", "morphine sulfate"]),
-    _d("hydromorphone", "opioid_analgesic", 120, 8, "mg", 1, "IV", ["dilaudid"], [], ["hydromorphone (d", "hydromorph"]),
-    _d("fentanyl", "opioid_analgesic", 60, 500, "mcg", 50, "IV", ["sublimaze"], [], ["fentanyl citrate"]),
+    _d("morphine", "opioid_analgesic", 120, 20, "mg", 4, "IV", ["duramorph"], ["mso4"], ["morphine sulfat", "morphine sulfate"]),
+    _d("hydromorphone", "opioid_analgesic", 120, 4, "mg", 1, "IV", ["dilaudid"], [], ["hydromorphone (d", "hydromorph"]),
+    _d("fentanyl", "opioid_analgesic", 60, 200, "mcg", 50, "IV", ["sublimaze"], [], ["fentanyl citrate"]),
     _d("oxycodone", "opioid_analgesic", 240, 30, "mg", 5, "PO", ["percocet", "oxycontin", "roxicodone"], [], []),
     _d("hydrocodone", "opioid_analgesic", 240, 20, "mg", 5, "PO", ["vicodin", "norco"], [], ["hydrocodone-acetamin"]),
     _d("heparin", "anticoagulant", 240, 10000, "units", 5000, "SQ", [], [], ["hepari", "heparin sodium"]),
@@ -76,7 +76,7 @@ _SPECS: List[DoseSpec] = [
        ["potassium chloride", "potassium cl"]),
     _d("magnesium_sulfate", "electrolyte_high_alert", 240, 6, "g", 2, "IV", [], ["mgso4"],
        ["magnesium sulfate", "magnesium sulfat", "magnesium sulf"]),
-    _d("vancomycin", "antibiotic", 480, 3000, "mg", 1000, "IV", ["vancocin"], ["vanc"], ["vancomyci"]),
+    _d("vancomycin", "antibiotic", 480, 2500, "mg", 1000, "IV", ["vancocin"], ["vanc"], ["vancomyci"]),
     _d("ondansetron", "antiemetic", 240, 16, "mg", 4, "IV", ["zofran"], [], []),
     _d("metoclopramide", "antiemetic", 360, 20, "mg", 10, "IV", ["reglan"], [], []),
     _d("acetaminophen", "antipyretic_analgesic", 240, 1000, "mg", 650, "PO", ["tylenol"], ["apap"], []),
@@ -267,7 +267,7 @@ _P2_BY_SAFETY = {"Class C": 4, "Class B": 3, "Class A": 2}
 
 def compute_iso14971(canonical_drug: Optional[str], verdict_type: str,
                      interval_minutes: Optional[float], safety_window_minutes: Optional[int]) -> ISO14971Assessment:
-    """ISO 14971-style scoring: risk_score = severity * P1 * P2 (1..125). Pending physician sign-off."""
+    """ISO 14971-style scoring: risk_score = severity * P1 * P2 (1..125). Physician-reviewed prototype."""
     if verdict_type not in Verdict.ALL:
         raise ValueError("unknown verdict_type %r" % verdict_type)
     sc = safety_class_for(canonical_drug)
@@ -287,9 +287,9 @@ def compute_iso14971(canonical_drug: Optional[str], verdict_type: str,
         tier = "Escalation Refusal"
     else:
         tier = "Informational Audit"
-    rationale = ("%s severity=%d P1=%d P2=%d for %s under %s; %s. Scales and thresholds are placeholders "
-                 "pending physician sign-off." % (sc, severity, p1, p2, canonical_drug or "unknown drug",
-                                                  verdict_type, tier))
+    rationale = ("%s severity=%d P1=%d P2=%d for %s under %s; %s. Scales and thresholds are physician-reviewed "
+                 "prototype guardrails (physician_reviewed_prototype), not clinically validated."
+                 % (sc, severity, p1, p2, canonical_drug or "unknown drug", verdict_type, tier))
     return ISO14971Assessment(severity, p1, p2, severity * p1 * p2, sc, tier, rationale, SIGN_OFF_STATUS)
 
 

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="DowntimeMAR Guard workflow: one paper note traced through Shard 1, the optional SERV advisory, Shard 2 and Shard 3">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="ChartLock workflow: one paper note traced through Shard 1, the optional SERV advisory, Shard 2 and Shard 3">
 <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap');</style>
 <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker></defs>
 <rect width="1600" height="900" fill="#f8fafc"/>
-<text x="40" y="72" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#0f172a" text-anchor="start">One paper note, traced through the Guard</text>
+<text x="40" y="72" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#0f172a" text-anchor="start">ChartLock: one paper note traced through 3 shards</text>
 <text x="40" y="112" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">Real MIMIC-IV-ED Demo stay 31660580, computed by the engine</text>
 <rect x="40" y="140" width="1520" height="70" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
 <text x="64" y="188" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">Paper note:</text>
@@ -39,5 +39,5 @@
 <rect x="40" y="638" width="1520" height="96" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
 <text x="64" y="678" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#1d4ed8" text-anchor="start">SHA-256 audit log</text>
 <text x="64" y="714" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">seq, action_type, verdict, prev_hash, entry_hash: each entry hashes the one before it</text>
-<text x="40" y="864" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">Research prototype. Rules pending_physician_signoff.</text>
+<text x="40" y="864" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#475569" text-anchor="start">ChartLock research prototype. Rules: physician_reviewed_prototype (not clinically validated).</text>
 </svg>
